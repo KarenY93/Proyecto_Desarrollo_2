@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import {
   AvailabilityApiService,
   AvailabilityResponse,
@@ -11,7 +12,7 @@ import {
 @Component({
   selector: 'app-availability-page',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './availability-page.component.html',
   styleUrl: './availability-page.component.css',
 })

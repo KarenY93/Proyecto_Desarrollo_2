@@ -18,6 +18,7 @@ out-tsc/
 */out-tsc/
 .angular/
 */.angular/
+*.tsbuildinfo
 
 # Logs
 logs
