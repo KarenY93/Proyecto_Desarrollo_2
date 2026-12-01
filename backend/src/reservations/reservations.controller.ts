@@ -51,7 +51,7 @@ export class ReservationsController {
   }
 
   @Post()
-  create(@Body() dto: CreateReservationDto): Reservation {
+  async create(@Body() dto: CreateReservationDto): Promise<Reservation> {
     return this.reservationsService.create(dto);
   }
 

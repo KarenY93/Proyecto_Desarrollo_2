@@ -12,12 +12,12 @@ describe('ReservationsController (RF-03)', () => {
     controller = new ReservationsController(service);
   });
 
-  it('creates, quotes, lists, transitions, and cancels a reservation', () => {
+  it('creates, quotes, lists, transitions, and cancels a reservation', async () => {
     const quote = controller.getQuote('room-101', '2027-01-10', '2027-01-12');
     expect(quote.nights).toBe(2);
     expect(quote.highSeasonSurcharge).toBe(90000);
 
-    const created = controller.create({
+    const created = await controller.create({
       roomId: 'room-101',
       guestName: 'Camila Gómez',
       guestEmail: 'camila@example.com',

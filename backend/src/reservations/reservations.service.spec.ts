@@ -29,7 +29,6 @@ describe('ReservationsService (RF-03)', () => {
 
     it('applies 25% high-season surcharge for nights in high season (December)', () => {
       const quote = service.calculateQuote('room-201', '2026-11-30', '2026-12-03');
-      // Nov 30 (regular) + Dec 1 (high) + Dec 2 (high) => 2 high-season nights
       expect(quote.nights).toBe(3);
       expect(quote.highSeasonNights).toBe(2);
       expect(quote.baseSubtotal).toBe(840000);
@@ -39,8 +38,8 @@ describe('ReservationsService (RF-03)', () => {
   });
 
   describe('create', () => {
-    it('creates a reservation with unique code, PENDIENTE status, and computed total', () => {
-      const created = service.create(
+    it('creates a reservation with unique code, PENDIENTE status, and computed total', async () => {
+      const created = await service.create(
         {
           roomId: 'room-101',
           guestName: 'Laura Martínez',
@@ -64,8 +63,8 @@ describe('ReservationsService (RF-03)', () => {
       expect(service.findAll({ code: created.code })).toHaveLength(1);
     });
 
-    it('rejects overlapping reservations for the same room', () => {
-      service.create(
+    it('rejects overlapping reservations for the same room', async () => {
+      await service.create(
         {
           roomId: 'room-101',
           guestName: 'Laura Martínez',
@@ -77,7 +76,7 @@ describe('ReservationsService (RF-03)', () => {
         fixedNow,
       );
 
-      expect(() =>
+      await expect(
         service.create(
           {
             roomId: 'room-101',
@@ -89,12 +88,11 @@ describe('ReservationsService (RF-03)', () => {
           },
           fixedNow,
         ),
-      ).toThrow(ConflictException);
+      ).rejects.toThrow(ConflictException);
     });
 
-    it('rejects rooms in maintenance, capacity overflow, past dates, and invalid guest info', () => {
-      // Maintenance room
-      expect(() =>
+    it('rejects rooms in maintenance, capacity overflow, past dates, and invalid guest info', async () => {
+      await expect(
         service.create(
           {
             roomId: 'room-105',
@@ -106,10 +104,9 @@ describe('ReservationsService (RF-03)', () => {
           },
           fixedNow,
         ),
-      ).toThrow(ConflictException);
+      ).rejects.toThrow(ConflictException);
 
-      // Exceeds capacity (Estándar has capacity 2)
-      expect(() =>
+      await expect(
         service.create(
           {
             roomId: 'room-101',
@@ -121,10 +118,9 @@ describe('ReservationsService (RF-03)', () => {
           },
           fixedNow,
         ),
-      ).toThrow(BadRequestException);
+      ).rejects.toThrow(BadRequestException);
 
-      // Past checkIn date
-      expect(() =>
+      await expect(
         service.create(
           {
             roomId: 'room-101',
@@ -136,10 +132,9 @@ describe('ReservationsService (RF-03)', () => {
           },
           fixedNow,
         ),
-      ).toThrow(BadRequestException);
+      ).rejects.toThrow(BadRequestException);
 
-      // Invalid guest name / email / guests / nonexistent room
-      expect(() =>
+      await expect(
         service.create(
           {
             roomId: 'room-101',
@@ -151,9 +146,9 @@ describe('ReservationsService (RF-03)', () => {
           },
           fixedNow,
         ),
-      ).toThrow(BadRequestException);
+      ).rejects.toThrow(BadRequestException);
 
-      expect(() =>
+      await expect(
         service.create(
           {
             roomId: 'room-101',
@@ -165,9 +160,9 @@ describe('ReservationsService (RF-03)', () => {
           },
           fixedNow,
         ),
-      ).toThrow(BadRequestException);
+      ).rejects.toThrow(BadRequestException);
 
-      expect(() =>
+      await expect(
         service.create(
           {
             roomId: 'room-999',
@@ -179,13 +174,13 @@ describe('ReservationsService (RF-03)', () => {
           },
           fixedNow,
         ),
-      ).toThrow(NotFoundException);
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
   describe('status transitions and 48h cancellation policy', () => {
-    it('follows valid lifecycle PENDIENTE -> CONFIRMADA -> EN_CURSO -> FINALIZADA', () => {
-      const created = service.create(
+    it('follows valid lifecycle PENDIENTE -> CONFIRMADA -> EN_CURSO -> FINALIZADA', async () => {
+      const created = await service.create(
         {
           roomId: 'room-301',
           guestName: 'Sofía Castro',
@@ -197,7 +192,6 @@ describe('ReservationsService (RF-03)', () => {
         fixedNow,
       );
 
-      // Cannot jump directly from PENDIENTE to FINALIZADA
       expect(() => service.updateStatus(created.id, 'FINALIZADA')).toThrow(
         BadRequestException,
       );
@@ -208,7 +202,6 @@ describe('ReservationsService (RF-03)', () => {
       const inProgress = service.updateStatus(created.id, 'EN_CURSO');
       expect(inProgress.status).toBe('EN_CURSO');
 
-      // Cannot cancel when EN_CURSO
       expect(() => service.cancel(created.id, fixedNow)).toThrow(
         BadRequestException,
       );
@@ -217,8 +210,8 @@ describe('ReservationsService (RF-03)', () => {
       expect(finished.status).toBe('FINALIZADA');
     });
 
-    it('cancels free of charge when cancelled at least 48 hours before check-in', () => {
-      const created = service.create(
+    it('cancels free of charge when cancelled at least 48 hours before check-in', async () => {
+      const created = await service.create(
         {
           roomId: 'room-201',
           guestName: 'Diego Torres',
@@ -230,7 +223,6 @@ describe('ReservationsService (RF-03)', () => {
         fixedNow,
       );
 
-      // Exactly 48 hours before 2026-12-10T15:00:00Z
       const cancelTime = new Date('2026-12-08T15:00:00.000Z');
       const result = service.cancel(created.id, cancelTime);
 
@@ -238,14 +230,13 @@ describe('ReservationsService (RF-03)', () => {
       expect(result.freeCancellation).toBe(true);
       expect(result.cancellationFee).toBe(0);
 
-      // Cannot cancel twice
       expect(() => service.cancel(created.id, cancelTime)).toThrow(
         BadRequestException,
       );
     });
 
-    it('applies a 1-night cancellation fee when cancelled less than 48 hours before check-in', () => {
-      const created = service.create(
+    it('applies a 1-night cancellation fee when cancelled less than 48 hours before check-in', async () => {
+      const created = await service.create(
         {
           roomId: 'room-201',
           guestName: 'Elena Vargas',
@@ -257,7 +248,6 @@ describe('ReservationsService (RF-03)', () => {
         fixedNow,
       );
 
-      // 24 hours before check-in
       const lateCancelTime = new Date('2026-12-09T15:00:00.000Z');
       const result = service.cancel(created.id, lateCancelTime);
 
