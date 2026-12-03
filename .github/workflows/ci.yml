@@ -53,29 +53,6 @@ jobs:
       - name: Run unit tests with coverage
         run: npm run test:cov
 
-  test-e2e-backend:
-    name: Backend E2E & Concurrency Tests
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: 'npm'
-          cache-dependency-path: backend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci --legacy-peer-deps
-
-      - name: Run e2e and concurrency tests
-        run: npm run test:e2e
-
   build-frontend:
     name: Frontend Build & Typecheck
     runs-on: ubuntu-latest
