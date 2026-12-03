@@ -1,0 +1,243 @@
+<section class="availability-container">
+  <header class="page-header">
+    <div>
+      <h1>Disponibilidad y Ocupación</h1>
+      <p class="subtitle">Hotel Bahía · Consulta de habitaciones libres y calendario mensual para recepción</p>
+    </div>
+    <div class="tab-switcher" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        [class.active]="activeTab() === 'search'"
+        (click)="setTab('search')"
+      >
+        Habitaciones Libres
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [class.active]="activeTab() === 'calendar'"
+        (click)="setTab('calendar')"
+      >
+        Calendario Mensual (Recepción)
+      </button>
+    </div>
+  </header>
+
+  @if (activeTab() === 'search') {
+    <div class="card filter-card">
+      <form class="filter-grid" (ngSubmit)="searchAvailableRooms()">
+        <label>
+          <span>Check-in</span>
+          <input
+            type="date"
+            name="checkIn"
+            [ngModel]="checkIn()"
+            (ngModelChange)="checkIn.set($event)"
+            required
+          />
+        </label>
+
+        <label>
+          <span>Check-out</span>
+          <input
+            type="date"
+            name="checkOut"
+            [ngModel]="checkOut()"
+            (ngModelChange)="checkOut.set($event)"
+            required
+          />
+        </label>
+
+        <label>
+          <span>Huéspedes</span>
+          <input
+            type="number"
+            name="guests"
+            min="1"
+            max="6"
+            [ngModel]="guests()"
+            (ngModelChange)="guests.set(+$event)"
+          />
+        </label>
+
+        <label>
+          <span>Tipo de habitación</span>
+          <select
+            name="roomTypeId"
+            [ngModel]="roomTypeId()"
+            (ngModelChange)="roomTypeId.set($event)"
+          >
+            <option value="">Todos los tipos</option>
+            <option value="type-estandar">Estándar</option>
+            <option value="type-doble-superior">Doble Superior</option>
+            <option value="type-suite-bahia">Suite Bahía</option>
+          </select>
+        </label>
+
+        <div class="filter-actions">
+          <button type="submit" class="btn-primary" [disabled]="availabilityLoading()">
+            {{ availabilityLoading() ? 'Buscando...' : 'Consultar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    @if (availabilityError()) {
+      <div class="alert alert-error">{{ availabilityError() }}</div>
+    }
+
+    @if (availabilityResult(); as result) {
+      <div class="results-meta">
+        <span>
+          <strong>{{ result.totalAvailable }}</strong> habitaciones disponibles del
+          <strong>{{ result.checkIn }}</strong> al <strong>{{ result.checkOut }}</strong>
+          ({{ result.nights }} {{ result.nights === 1 ? 'noche' : 'noches' }})
+        </span>
+      </div>
+
+      @if (result.rooms.length === 0) {
+        <div class="empty-state">
+          No hay habitaciones disponibles para los criterios seleccionados.
+        </div>
+      } @else {
+        <div class="rooms-grid">
+          @for (room of result.rooms; track room.id) {
+            <article class="room-card">
+              <div class="room-card-header">
+                <span class="room-number">Hab. {{ room.number }}</span>
+                <span class="room-type-badge">{{ room.roomType.name }}</span>
+              </div>
+              <p class="room-desc">{{ room.roomType.description }}</p>
+              <div class="room-specs">
+                <span>Piso {{ room.floor }}</span>
+                <span>Capacidad: {{ room.roomType.capacity }} pers.</span>
+              </div>
+              <div class="amenities">
+                @for (amenity of room.roomType.amenities; track amenity) {
+                  <span class="amenity-chip">{{ amenity }}</span>
+                }
+              </div>
+              <div class="room-card-footer">
+                <div class="rate">
+                  <strong>{{ room.roomType.baseRate | currency: 'COP':'symbol-narrow':'1.0-0' }}</strong>
+                  <span>/ noche</span>
+                </div>
+                <a
+                  class="btn-secondary"
+                  [routerLink]="['/reservations']"
+                  [queryParams]="{
+                    roomId: room.id,
+                    checkIn: result.checkIn,
+                    checkOut: result.checkOut,
+                    guests: guests()
+                  }"
+                >
+                  Reservar
+                </a>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    }
+  }
+
+  @if (activeTab() === 'calendar') {
+    <div class="card calendar-controls">
+      <div class="calendar-selectors">
+        <label>
+          <span>Mes</span>
+          <select
+            name="month"
+            [ngModel]="selectedMonth()"
+            (ngModelChange)="selectedMonth.set(+$event); loadMonthlyCalendar()"
+          >
+            @for (m of months; track m.value) {
+              <option [value]="m.value">{{ m.label }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          <span>Año</span>
+          <input
+            type="number"
+            name="year"
+            min="2020"
+            max="2035"
+            [ngModel]="selectedYear()"
+            (ngModelChange)="selectedYear.set(+$event); loadMonthlyCalendar()"
+          />
+        </label>
+
+        <button type="button" class="btn-secondary" (click)="loadMonthlyCalendar()">
+          Actualizar
+        </button>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item"><i class="dot available"></i> Disponible</span>
+        <span class="legend-item"><i class="dot reserved"></i> Reservada</span>
+        <span class="legend-item"><i class="dot occupied"></i> En curso</span>
+        <span class="legend-item"><i class="dot maintenance"></i> Mantenimiento</span>
+      </div>
+    </div>
+
+    @if (calendarError()) {
+      <div class="alert alert-error">{{ calendarError() }}</div>
+    }
+
+    @if (calendarData(); as calendar) {
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <span class="kpi-label">Total habitaciones</span>
+          <strong>{{ calendar.totalRooms }}</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Días del mes</span>
+          <strong>{{ calendar.daysInMonth }}</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Ocupación promedio</span>
+          <strong>{{ averageOccupancy() }}%</strong>
+        </div>
+      </div>
+
+      <div class="calendar-table-wrapper">
+        <table class="calendar-table">
+          <thead>
+            <tr>
+              <th class="sticky-col">Habitación</th>
+              @for (day of calendar.dailySummary; track day.day) {
+                <th [title]="'Ocupación: ' + day.occupancyRate + '%'">{{ day.day }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of calendar.rooms; track row.roomId) {
+              <tr>
+                <td class="sticky-col room-label">
+                  <strong>{{ row.roomNumber }}</strong>
+                  <small>{{ row.roomTypeName }}</small>
+                </td>
+                @for (cell of row.days; track cell.date) {
+                  <td
+                    class="cal-cell"
+                    [class.status-available]="cell.status === 'AVAILABLE'"
+                    [class.status-reserved]="cell.status === 'RESERVED'"
+                    [class.status-occupied]="cell.status === 'OCCUPIED'"
+                    [class.status-maintenance]="cell.status === 'MAINTENANCE'"
+                    [title]="cellTooltip(cell)"
+                  >
+                    {{ cellShortLabel(cell) }}
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</section>
