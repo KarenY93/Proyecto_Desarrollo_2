@@ -123,6 +123,18 @@
                   <strong>{{ room.roomType.baseRate | currency: 'COP':'symbol-narrow':'1.0-0' }}</strong>
                   <span>/ noche</span>
                 </div>
+                <a
+                  class="btn-secondary"
+                  [routerLink]="['/reservations']"
+                  [queryParams]="{
+                    roomId: room.id,
+                    checkIn: result.checkIn,
+                    checkOut: result.checkOut,
+                    guests: guests()
+                  }"
+                >
+                  Reservar
+                </a>
               </div>
             </article>
           }
