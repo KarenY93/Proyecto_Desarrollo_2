@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { HotelStoreService } from '../common/hotel-store.service.js';
+import { RoomLockManager } from './room-lock.manager.js';
 import {
   Reservation,
   ReservationStatus,
@@ -34,7 +35,10 @@ const ALLOWED_TRANSITIONS: Record<ReservationStatus, ReservationStatus[]> = {
 
 @Injectable()
 export class ReservationsService {
-  constructor(private readonly store: HotelStoreService) {}
+  constructor(
+    private readonly store: HotelStoreService,
+    private readonly roomLock: RoomLockManager = new RoomLockManager(),
+  ) {}
 
   findAll(filters?: {
     status?: ReservationStatus;
@@ -101,7 +105,10 @@ export class ReservationsService {
     };
   }
 
-  create(dto: CreateReservationDto, now: Date = new Date()): Reservation {
+  async create(
+    dto: CreateReservationDto,
+    now: Date = new Date(),
+  ): Promise<Reservation> {
     if (!dto.guestName || dto.guestName.trim().length < 2) {
       throw new BadRequestException(
         'guestName is required and must have at least 2 characters',
@@ -125,50 +132,57 @@ export class ReservationsService {
       throw new BadRequestException('checkIn date cannot be in the past');
     }
 
-    if (room.status === 'EN_MANTENIMIENTO') {
-      throw new ConflictException(
-        `Room ${room.number} is under maintenance and cannot be reserved`,
-      );
-    }
-
     if (dto.guests > roomType.capacity) {
       throw new BadRequestException(
         `Guest count (${dto.guests}) exceeds room capacity (${roomType.capacity})`,
       );
     }
 
-    if (this.store.hasBlockingOverlap(room.id, dto.checkIn, dto.checkOut)) {
-      throw new ConflictException(
-        `Room ${room.number} is already reserved for the selected date range`,
+    return this.roomLock.withRoomLock(room.id, async () => {
+      // Yield to the microtask queue to ensure real async interleaving is
+      // protected by the per-room lock (mirrors DB transaction/lock semantics).
+      await Promise.resolve();
+
+      const freshRoom = this.store.getRoomById(room.id);
+      if (!freshRoom || freshRoom.status === 'EN_MANTENIMIENTO') {
+        throw new ConflictException(
+          `Room ${room.number} is under maintenance and cannot be reserved`,
+        );
+      }
+
+      if (this.store.hasBlockingOverlap(room.id, dto.checkIn, dto.checkOut)) {
+        throw new ConflictException(
+          `Room ${room.number} is already reserved for the selected date range`,
+        );
+      }
+
+      const highSeasonNights = this.countHighSeasonNights(dto.checkIn, nights);
+      const baseSubtotal = nights * roomType.baseRate;
+      const highSeasonSurcharge = Math.round(
+        highSeasonNights * roomType.baseRate * HIGH_SEASON_SURCHARGE_RATE,
       );
-    }
+      const totalAmount = baseSubtotal + highSeasonSurcharge;
 
-    const highSeasonNights = this.countHighSeasonNights(dto.checkIn, nights);
-    const baseSubtotal = nights * roomType.baseRate;
-    const highSeasonSurcharge = Math.round(
-      highSeasonNights * roomType.baseRate * HIGH_SEASON_SURCHARGE_RATE,
-    );
-    const totalAmount = baseSubtotal + highSeasonSurcharge;
+      const reservation: Reservation = {
+        id: `res-${randomBytes(6).toString('hex')}`,
+        code: this.generateUniqueCode(dto.checkIn.slice(0, 4)),
+        roomId: room.id,
+        guestName: dto.guestName.trim(),
+        guestEmail: dto.guestEmail.trim().toLowerCase(),
+        guests: dto.guests,
+        checkIn: dto.checkIn,
+        checkOut: dto.checkOut,
+        nights,
+        baseRate: roomType.baseRate,
+        highSeasonSurcharge,
+        totalAmount,
+        status: 'PENDIENTE',
+        cancellationFee: 0,
+        createdAt: now.toISOString(),
+      };
 
-    const reservation: Reservation = {
-      id: `res-${randomBytes(6).toString('hex')}`,
-      code: this.generateUniqueCode(dto.checkIn.slice(0, 4)),
-      roomId: room.id,
-      guestName: dto.guestName.trim(),
-      guestEmail: dto.guestEmail.trim().toLowerCase(),
-      guests: dto.guests,
-      checkIn: dto.checkIn,
-      checkOut: dto.checkOut,
-      nights,
-      baseRate: roomType.baseRate,
-      highSeasonSurcharge,
-      totalAmount,
-      status: 'PENDIENTE',
-      cancellationFee: 0,
-      createdAt: now.toISOString(),
-    };
-
-    return this.store.addReservation(reservation);
+      return this.store.addReservation(reservation);
+    });
   }
 
   updateStatus(id: string, nextStatus: ReservationStatus): Reservation {
