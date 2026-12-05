@@ -31,6 +31,10 @@ export class HotelStoreService {
         capacity: 2,
         baseRate: 180000,
         amenities: ['Wi-Fi', 'Aire acondicionado', 'TV', 'Baño privado'],
+        imageUrls: [
+          '/images/rooms/estandar-1.jpg',
+          '/images/rooms/estandar-2.jpg',
+        ],
       },
       {
         id: 'type-doble-superior',
@@ -39,6 +43,10 @@ export class HotelStoreService {
         capacity: 4,
         baseRate: 280000,
         amenities: ['Wi-Fi', 'Aire acondicionado', 'TV 50"', 'Minibar', 'Balcón'],
+        imageUrls: [
+          '/images/rooms/doble-superior-1.jpg',
+          '/images/rooms/doble-superior-2.jpg',
+        ],
       },
       {
         id: 'type-suite-bahia',
@@ -53,6 +61,10 @@ export class HotelStoreService {
           'Minibar',
           'Jacuzzi',
           'Vista al mar',
+        ],
+        imageUrls: [
+          '/images/rooms/suite-bahia-1.jpg',
+          '/images/rooms/suite-bahia-2.jpg',
         ],
       },
     ];

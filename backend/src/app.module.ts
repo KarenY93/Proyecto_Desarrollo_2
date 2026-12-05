@@ -7,6 +7,7 @@ import { HotelStoreModule } from './common/hotel-store.module.js';
 import { ReservationsModule } from './reservations/reservations.module.js';
 import { OpsModule } from './ops/ops.module.js';
 import { InventoryModule } from './inventory/inventory.module.js';
+import { CatalogModule } from './catalog/catalog.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -25,6 +26,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ReservationsModule,
     OpsModule,
     InventoryModule,
+    CatalogModule,
   ],
   controllers: [AppController],
   providers: [AppService],
