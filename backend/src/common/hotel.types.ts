@@ -21,6 +21,7 @@ export interface RoomType {
   capacity: number;
   baseRate: number;
   amenities: string[];
+  imageUrls?: string[];
 }
 
 export interface Room {

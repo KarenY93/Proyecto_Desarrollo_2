@@ -202,3 +202,29 @@ describe('validación de entradas (inventory.dto)', () => {
     expect(() => parseUpdateRoom({})).toThrow(BadRequestException);
   });
 });
+
+describe('imágenes de los tipos de habitación', () => {
+  const base = {
+    name: 'Junior',
+    description: 'desc',
+    capacity: 3,
+    baseRate: 200000,
+    amenities: ['Wi-Fi'],
+  };
+
+  it('guarda por defecto una lista vacía de imágenes', () => {
+    const service = new InventoryService(new HotelStoreService());
+    expect(service.createRoomType(base).imageUrls).toEqual([]);
+  });
+
+  it('valida y conserva las imágenes enviadas', () => {
+    expect(
+      parseCreateRoomType({ ...base, imageUrls: ['/images/rooms/junior-1.jpg'] })
+        .imageUrls,
+    ).toEqual(['/images/rooms/junior-1.jpg']);
+    expect(() => parseCreateRoomType({ ...base, imageUrls: [1] })).toThrow(
+      BadRequestException,
+    );
+    expect(parseUpdateRoomType({ imageUrls: [] })).toEqual({ imageUrls: [] });
+  });
+});

@@ -14,6 +14,7 @@ export interface CreateRoomTypeDto {
   capacity: number;
   baseRate: number;
   amenities: string[];
+  imageUrls?: string[];
 }
 
 export type UpdateRoomTypeDto = Partial<CreateRoomTypeDto>;
@@ -137,6 +138,7 @@ export function parseCreateRoomType(body: unknown): CreateRoomTypeDto {
     capacity: readInteger(obj, 'capacity', true, 1) as number,
     baseRate: readAmount(obj, 'baseRate', true) as number,
     amenities: readStringList(obj, 'amenities', true) as string[],
+    imageUrls: readStringList(obj, 'imageUrls', false),
   };
 }
 
@@ -149,6 +151,7 @@ export function parseUpdateRoomType(body: unknown): UpdateRoomTypeDto {
       capacity: readInteger(obj, 'capacity', false, 1),
       baseRate: readAmount(obj, 'baseRate', false),
       amenities: readStringList(obj, 'amenities', false),
+      imageUrls: readStringList(obj, 'imageUrls', false),
     }),
   );
 }
