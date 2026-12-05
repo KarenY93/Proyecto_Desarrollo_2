@@ -147,4 +147,58 @@ export class HotelStoreService {
     this.reservations[index] = { ...this.reservations[index], ...patch };
     return { ...this.reservations[index] };
   }
+
+    addRoomType(roomType: RoomType): RoomType {
+    this.roomTypes.push({ ...roomType, amenities: [...roomType.amenities] });
+    return { ...roomType, amenities: [...roomType.amenities] };
+  }
+
+  updateRoomType(
+    id: string,
+    patch: Partial<Omit<RoomType, 'id'>>,
+  ): RoomType | undefined {
+    const index = this.roomTypes.findIndex((rt) => rt.id === id);
+    if (index === -1) {
+      return undefined;
+    }
+    this.roomTypes[index] = { ...this.roomTypes[index], ...patch };
+    const updated = this.roomTypes[index];
+    return { ...updated, amenities: [...updated.amenities] };
+  }
+
+  deleteRoomType(id: string): boolean {
+    const index = this.roomTypes.findIndex((rt) => rt.id === id);
+    if (index === -1) {
+      return false;
+    }
+    this.roomTypes.splice(index, 1);
+    return true;
+  }
+
+  addRoom(room: Room): Room {
+    this.rooms.push({ ...room });
+    return { ...room };
+  }
+
+  updateRoom(id: string, patch: Partial<Omit<Room, 'id'>>): Room | undefined {
+    const index = this.rooms.findIndex((r) => r.id === id);
+    if (index === -1) {
+      return undefined;
+    }
+    this.rooms[index] = { ...this.rooms[index], ...patch };
+    return { ...this.rooms[index] };
+  }
+
+  deleteRoom(id: string): boolean {
+    const index = this.rooms.findIndex((r) => r.id === id);
+    if (index === -1) {
+      return false;
+    }
+    this.rooms.splice(index, 1);
+    return true;
+  }
+
+  hasReservationsForRoom(roomId: string): boolean {
+    return this.reservations.some((res) => res.roomId === roomId);
+  }
 }
