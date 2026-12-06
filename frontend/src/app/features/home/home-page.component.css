@@ -1,0 +1,39 @@
+/* Marcador en degradado hasta tener el carrusel con las fotos del hotel. */
+.hero {
+  display: flex;
+  align-items: center;
+  min-height: calc(100vh - 8rem);
+  padding: 3rem 1.5rem;
+  background:
+    linear-gradient(90deg, rgb(18 59 74 / 85%) 0%, rgb(18 59 74 / 20%) 70%),
+    linear-gradient(160deg, #f0b27a 0%, #6fb7c3 45%, #1d6c7a 100%);
+}
+
+.hero-content {
+  max-width: 34rem;
+  margin-left: clamp(0rem, 6vw, 5rem);
+  color: #f8f6f0;
+}
+
+.eyebrow {
+  margin: 0;
+  font: italic 500 1.1rem var(--fuente-titulos);
+  color: #d9b27c;
+}
+
+h1 {
+  margin: 0.2rem 0 1rem;
+  color: #fff;
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+}
+
+.lead {
+  margin: 0 0 1.5rem;
+  font-size: 1.1rem;
+}
+
+.welcome {
+  margin: 0 0 1rem;
+  font-weight: 700;
+  color: #d9b27c;
+}

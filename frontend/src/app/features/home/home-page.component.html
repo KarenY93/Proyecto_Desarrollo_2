@@ -1,0 +1,14 @@
+<section class="hero" role="img" aria-label="Vista de la bahía y la piscina del hotel">
+  <div class="hero-content">
+    <p class="eyebrow">Hotel Bahía</p>
+    <h1>Tu descanso comienza aquí</h1>
+    <p class="lead">
+      Habitaciones frente al mar, atención cercana y todo lo que necesitas para
+      una estadía tranquila.
+    </p>
+    @if (session(); as s) {
+      <p class="welcome">Hola, {{ s.username }}.</p>
+    }
+    <a routerLink="/catalog" class="btn">Ver catálogo</a>
+  </div>
+</section>

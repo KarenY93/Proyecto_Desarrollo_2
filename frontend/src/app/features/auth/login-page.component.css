@@ -1,0 +1,150 @@
+.login {
+  display: grid;
+  grid-template-columns: minmax(320px, 26rem) 1fr;
+  min-height: calc(100vh - 8rem);
+}
+
+.panel {
+  align-self: center;
+  margin: 2rem;
+  padding: 2rem;
+  z-index: 1;
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  text-align: center;
+  font-size: 2.4rem;
+}
+
+.field {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+input {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem var(--fuente-textos);
+}
+
+.password {
+  position: relative;
+  display: block;
+}
+
+.password input {
+  padding-right: 2.8rem;
+}
+
+.eye {
+  position: absolute;
+  top: 50%;
+  right: 0.4rem;
+  display: inline-flex;
+  padding: 0.4rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: var(--surface-alt);
+  color: var(--text);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.hint {
+  margin: 0 0 1rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.error {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 4px solid var(--danger);
+  border-radius: 0.3rem;
+  background: var(--surface-alt);
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.submit {
+  display: flex;
+  width: 70%;
+  margin: 0 auto;
+}
+
+.extra {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 1.1rem;
+}
+
+.soon {
+  border-bottom: 2px solid var(--accent);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  cursor: not-allowed;
+}
+
+.demo {
+  margin: 1.25rem 0 0;
+  padding: 0.4rem;
+  border-radius: 0.4rem;
+  background: var(--surface-alt);
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Imagen de fondo: marcador en degradado hasta tener la foto del hotel. */
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  margin-left: -5rem;
+  padding: 2rem;
+  background:
+    linear-gradient(to top, rgb(18 59 74 / 70%), transparent 55%),
+    linear-gradient(160deg, #f0b27a 0%, #6fb7c3 45%, #1d6c7a 100%);
+}
+
+.hero-text {
+  margin: 0;
+  color: #fff;
+  font: italic 500 1.8rem var(--fuente-titulos);
+  text-shadow: 0 2px 8px rgb(0 0 0 / 40%);
+}
+
+@media (max-width: 860px) {
+  .login {
+    display: flex;
+    flex-direction: column-reverse;
+    min-height: 0;
+  }
+
+  .hero {
+    min-height: 11rem;
+    margin: 0;
+  }
+
+  .hero-text {
+    display: none;
+  }
+
+  .panel {
+    margin: -2.5rem 1rem 1.5rem;
+  }
+}

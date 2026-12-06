@@ -1,0 +1,53 @@
+<header class="navbar">
+  <a routerLink="/" class="brand" aria-label="Hotel Bahía, ir al inicio" (click)="closeMenu()">
+    <span class="brand-hotel">Hotel</span><span class="brand-name">Bahía</span>
+  </a>
+
+  <nav id="menu-principal" class="links" [class.open]="menuOpen()" aria-label="Principal">
+    @for (item of items(); track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+        (click)="closeMenu()"
+        >{{ item.label }}</a
+      >
+    }
+  </nav>
+
+  <div class="actions">
+    <button
+      type="button"
+      class="icon-btn"
+      (click)="themeService.toggle()"
+      [attr.aria-label]="themeService.theme() === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+    >
+      @if (themeService.theme() === 'dark') {
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      } @else {
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      }
+    </button>
+
+    @if (session(); as s) {
+      <div class="user" [title]="s.username">
+        <span class="user-name">{{ s.username }}</span>
+        <span class="user-role">{{ roleLabel() }}</span>
+      </div>
+      <button type="button" class="btn-outline" (click)="logout()">Salir</button>
+    } @else {
+      <a routerLink="/login" class="btn-outline" (click)="closeMenu()">Iniciar sesión</a>
+    }
+
+    <button
+      type="button"
+      class="icon-btn menu-toggle"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="menu-principal"
+      aria-label="Abrir menú"
+    >
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>

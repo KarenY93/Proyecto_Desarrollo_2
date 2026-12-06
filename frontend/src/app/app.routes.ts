@@ -1,9 +1,78 @@
 import { Routes } from '@angular/router';
+import { roleGuard } from './core/auth/auth.guard';
 import { AvailabilityPageComponent } from './features/availability/availability-page.component';
+import { HomePageComponent } from './features/home/home-page.component';
+import { LoginPageComponent } from './features/auth/login-page.component';
 import { ReservationsPageComponent } from './features/reservations/reservations-page.component';
+import { ComingSoonPageComponent } from './features/shared/coming-soon-page.component';
 
+const staff = ['RECEPCIONISTA', 'ADMINISTRADOR'] as const;
+
+/**
+ * Las rutas con ComingSoonPageComponent son marcadores: cada PR de
+ * funcionalidad reemplaza el componente por su pantalla real.
+ */
 export const routes: Routes = [
-  { path: '', redirectTo: 'availability', pathMatch: 'full' },
-  { path: 'availability', component: AvailabilityPageComponent },
-  { path: 'reservations', component: ReservationsPageComponent },
+  { path: '', component: HomePageComponent, title: 'Hotel Bahía' },
+  { path: 'login', component: LoginPageComponent, title: 'Iniciar sesión · Hotel Bahía' },
+
+  // Público
+  { path: 'catalog', component: ComingSoonPageComponent, data: { title: 'Catálogo', rf: 'RF-01' } },
+  { path: 'offers', component: ComingSoonPageComponent, data: { title: 'Ofertas' } },
+
+  // Huésped
+  {
+    path: 'my-reservations',
+    component: ComingSoonPageComponent,
+    canActivate: [roleGuard('HUESPED')],
+    data: { title: 'Mis reservas', rf: 'RF-03' },
+  },
+
+  // Recepción y administración
+  {
+    path: 'availability',
+    component: AvailabilityPageComponent,
+    canActivate: [roleGuard(...staff)],
+    title: 'Disponibilidad · Hotel Bahía',
+  },
+  {
+    path: 'reservations',
+    component: ReservationsPageComponent,
+    canActivate: [roleGuard(...staff)],
+    title: 'Reservas · Hotel Bahía',
+  },
+  {
+    path: 'reception',
+    component: ComingSoonPageComponent,
+    canActivate: [roleGuard('RECEPCIONISTA')],
+    data: { title: 'Recepción', rf: 'RF-06' },
+  },
+  {
+    path: 'rooms',
+    component: ComingSoonPageComponent,
+    canActivate: [roleGuard(...staff)],
+    data: { title: 'Habitaciones', rf: 'RF-04' },
+  },
+  {
+    path: 'inventory',
+    component: ComingSoonPageComponent,
+    canActivate: [roleGuard(...staff)],
+    data: { title: 'Inventario y dotación', rf: 'RF-05' },
+  },
+
+  // Solo administración
+  {
+    path: 'reports',
+    component: ComingSoonPageComponent,
+    canActivate: [roleGuard('ADMINISTRADOR')],
+    data: { title: 'Reportes', rf: 'RF-07' },
+  },
+  {
+    path: 'users',
+    component: ComingSoonPageComponent,
+    canActivate: [roleGuard('ADMINISTRADOR')],
+    data: { title: 'Usuarios' },
+  },
+
+  { path: '**', redirectTo: '' },
 ];
