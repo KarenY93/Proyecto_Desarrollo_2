@@ -11,7 +11,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
-      exclude: ['src/main.ts', '**/*.module.ts'],
+      exclude: ['src/main.ts', 'src/database/cli.ts', '**/*.module.ts'],
       thresholds: {
         branches: 70,
         functions: 70,

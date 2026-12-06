@@ -14,3 +14,4 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 - Endpoints operativos `/health`, `/version` y `/metrics`.
 - Pipeline de integración continua (lint, pruebas con cobertura, e2e y build del frontend).
 - Flujo de release por etiqueta `v*` con `.zip`, `SHA256SUMS.txt` y notas.
+- Migraciones SQL versionadas y datos semilla de PostgreSQL (3 tipos, 15 habitaciones y dotación), con CLI `db:migrate`, `db:seed` y `db:status` (RF-08).
