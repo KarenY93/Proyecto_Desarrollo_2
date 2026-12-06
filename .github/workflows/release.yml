@@ -1,0 +1,92 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publicar release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validar etiqueta SemVer
+        run: |
+          if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "La etiqueta '$GITHUB_REF_NAME' no sigue SemVer (vMAJOR.MINOR.PATCH)."
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Backend - instalar, lint, pruebas y build
+        working-directory: backend
+        run: |
+          npm ci --legacy-peer-deps
+          npm run lint
+          npm test
+          npm run build
+
+      - name: Frontend - instalar y build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Empaquetar .zip y calcular SHA256
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          PKG="hotel-bahia-${VERSION}"
+          mkdir -p "release/${PKG}/backend" "release/${PKG}/frontend"
+          cp -r backend/dist "release/${PKG}/backend/dist"
+          cp backend/package.json backend/package-lock.json "release/${PKG}/backend/"
+          cp -r frontend/dist "release/${PKG}/frontend/dist"
+          cp README.md CHANGELOG.md "release/${PKG}/"
+          (cd release && zip -r "../${PKG}.zip" "${PKG}")
+          sha256sum "${PKG}.zip" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Extraer notas del CHANGELOG
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v ver="$VERSION" '
+            $0 ~ ("^## \\[" ver "\\]") { found=1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ -s release-notes.md ]; then
+            echo "Notas tomadas de CHANGELOG.md:"
+            cat release-notes.md
+          else
+            echo "No hay sección [$VERSION] en CHANGELOG.md; se generarán notas automáticas."
+          fi
+
+      - name: Crear release en GitHub
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          ARGS=(--title "Hotel Bahía ${GITHUB_REF_NAME}" --verify-tag)
+          if [ -s release-notes.md ]; then
+            ARGS+=(--notes-file release-notes.md)
+          else
+            ARGS+=(--generate-notes)
+          fi
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            ARGS+=(--prerelease)
+          fi
+          gh release create "$GITHUB_REF_NAME" \
+            "hotel-bahia-${VERSION}.zip" SHA256SUMS.txt \
+            "${ARGS[@]}"
