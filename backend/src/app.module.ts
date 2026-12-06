@@ -9,6 +9,7 @@ import { OpsModule } from './ops/ops.module.js';
 import { InventoryModule } from './inventory/inventory.module.js';
 import { SuppliesModule } from './supplies/supplies.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
+import { ReceptionModule } from './reception/reception.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -29,6 +30,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     InventoryModule,
     SuppliesModule,
     CatalogModule,
+    ReceptionModule,
   ],
   controllers: [AppController],
   providers: [AppService],
