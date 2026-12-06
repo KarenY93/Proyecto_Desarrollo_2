@@ -41,7 +41,11 @@ export class InventoryService {
 
   createRoomType(dto: CreateRoomTypeDto): RoomType {
     this.assertRoomTypeNameAvailable(dto.name);
-    return this.store.addRoomType({ id: `type-${randomUUID()}`, ...dto });
+        return this.store.addRoomType({
+      id: `type-${randomUUID()}`,
+      ...dto,
+      imageUrls: dto.imageUrls ?? [],
+    });
   }
 
   updateRoomType(id: string, dto: UpdateRoomTypeDto): RoomType {
