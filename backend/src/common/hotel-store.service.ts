@@ -14,9 +14,9 @@ import {
  */
 @Injectable()
 export class HotelStoreService {
-  private roomTypes: RoomType[] = [];
-  private rooms: Room[] = [];
-  private reservations: Reservation[] = [];
+  protected roomTypes: RoomType[] = [];
+  protected rooms: Room[] = [];
+  protected reservations: Reservation[] = [];
 
   constructor() {
     this.resetSeedData();
