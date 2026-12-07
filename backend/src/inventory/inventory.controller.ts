@@ -24,7 +24,7 @@ import {
 } from './inventory.dto.js';
 import { InventoryService } from './inventory.service.js';
 
-@Controller('inventory')
+@Controller('api/inventory')
 export class InventoryController {
   constructor(
     @Inject(InventoryService) private readonly inventory: InventoryService,
