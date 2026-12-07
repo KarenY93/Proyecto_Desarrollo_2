@@ -1,0 +1,27 @@
+<div
+  class="carousel"
+  role="group"
+  aria-roledescription="carrusel"
+  tabindex="0"
+  (keydown.arrowLeft)="move(-1)"
+  (keydown.arrowRight)="move(1)"
+>
+  <app-room-image [src]="current().src" [label]="current().label" />
+
+  @if (slides().length > 1) {
+    <button type="button" class="nav prev" (click)="move(-1)" aria-label="Imagen anterior">‹</button>
+    <button type="button" class="nav next" (click)="move(1)" aria-label="Imagen siguiente">›</button>
+    <div class="dots">
+      @for (s of slides(); track $index) {
+        <button
+          type="button"
+          class="dot"
+          [class.on]="$index === index()"
+          (click)="index.set($index)"
+          [attr.aria-label]="'Ir a la imagen ' + ($index + 1)"
+          [attr.aria-current]="$index === index()"
+        ></button>
+      }
+    </div>
+  }
+</div>

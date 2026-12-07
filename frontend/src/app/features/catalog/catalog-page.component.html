@@ -1,0 +1,101 @@
+<section class="catalog">
+  <h1>Catálogo de habitaciones</h1>
+
+  <form class="filters card" (ngSubmit)="search()" novalidate>
+    <div class="searchbar">
+      <input
+        class="search"
+        type="search"
+        name="q"
+        placeholder="Buscar habitación"
+        aria-label="Buscar habitación"
+        [ngModel]="searchText()"
+        (ngModelChange)="searchText.set($event)"
+      />
+      <button
+        type="button"
+        class="icon"
+        (click)="showAdvanced.set(!showAdvanced())"
+        [attr.aria-expanded]="showAdvanced()"
+        aria-label="Más filtros"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 7h10M17 7h4M3 17h4M11 17h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </div>
+
+    <div class="row">
+      <label class="field">
+        <span>Fecha de entrada</span>
+        <input type="date" name="checkIn" [min]="today" [(ngModel)]="filters.checkIn" />
+      </label>
+      <label class="field">
+        <span>Fecha de salida</span>
+        <input type="date" name="checkOut" [min]="filters.checkIn || today" [(ngModel)]="filters.checkOut" />
+      </label>
+      <label class="field">
+        <span>Personas</span>
+        <select name="guests" [(ngModel)]="filters.guests">
+          <option [ngValue]="null">Cualquiera</option>
+          @for (n of guestOptions; track n) {
+            <option [ngValue]="n">{{ n }}</option>
+          }
+        </select>
+      </label>
+      <button type="submit" class="btn">Buscar</button>
+    </div>
+
+    @if (showAdvanced()) {
+      <div class="row advanced">
+        <label class="field">
+          <span>Tipo de habitación</span>
+          <select name="roomTypeId" [(ngModel)]="filters.roomTypeId">
+            <option value="">Todos</option>
+            @for (t of allTypes(); track t.id) {
+              <option [value]="t.id">{{ t.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span>Precio mínimo (COP)</span>
+          <input type="number" name="minPrice" min="0" step="10000" [(ngModel)]="filters.minPrice" />
+        </label>
+        <label class="field">
+          <span>Precio máximo (COP)</span>
+          <input type="number" name="maxPrice" min="0" step="10000" [(ngModel)]="filters.maxPrice" />
+        </label>
+        <button type="button" class="link" (click)="clear()">Limpiar filtros</button>
+      </div>
+    }
+
+    @if (formError()) {
+      <p class="error" role="alert">{{ formError() }}</p>
+    }
+  </form>
+
+  @if (loading()) {
+    <p class="state" role="status">Cargando habitaciones…</p>
+  } @else if (error()) {
+    <div class="state" role="alert">
+      <p>{{ error() }}</p>
+      <button type="button" class="btn" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (visible().length === 0) {
+    <div class="state">
+      <p>No hay habitaciones que coincidan con tu búsqueda.</p>
+      <button type="button" class="btn" (click)="clear()">Limpiar filtros</button>
+    </div>
+  } @else {
+    <div class="layout">
+      <div class="grid">
+        @for (room of visible(); track room.id) {
+          <app-room-card [room]="room" [selected]="room.id === selectedId()" (picked)="select($event)" />
+        }
+      </div>
+      @if (selected(); as room) {
+        <aside class="aside">
+          <app-room-detail [room]="room" />
+        </aside>
+      }
+    </div>
+  }
+</section>
