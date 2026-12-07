@@ -10,6 +10,8 @@ import { InventoryModule } from './inventory/inventory.module.js';
 import { SuppliesModule } from './supplies/supplies.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { ReceptionModule } from './reception/reception.module.js';
+import { PersistenceModule } from './persistence/persistence.module.js';
+import { StorageLoaderService } from './persistence/storage-loader.service.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -31,8 +33,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     SuppliesModule,
     CatalogModule,
     ReceptionModule,
+    PersistenceModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, StorageLoaderService],
 })
 export class AppModule {}

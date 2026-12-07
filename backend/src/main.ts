@@ -6,6 +6,7 @@ async function bootstrap() {
     instrument: ObserveInstrument,
   });
   app.enableCors();
+  app.enableShutdownHooks();
   await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap();

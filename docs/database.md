@@ -51,3 +51,15 @@ TEST_DATABASE_URL=postgresql://hotel:hotel@localhost:5432/hotel_test npm test
 
 `seed-consistency.spec.ts` verifica que la semilla SQL coincida con la semilla
 en memoria (`HotelStoreService`, `SuppliesStoreService`).
+
+## Persistencia de la API
+
+La API trabaja con el estado en memoria y lo respalda en PostgreSQL: al arrancar
+carga los datos de la base (si está vacía, la siembra con la semilla) y cada
+cambio se guarda en segundo plano, en orden y en transacciones. Sin
+`DATABASE_URL` funciona solo en memoria (pruebas y CI).
+
+- Pensado para **una sola instancia** de la API (plan gratuito de Render).
+- Al recibir SIGTERM la API vacía la cola de escrituras antes de cerrar.
+- La restricción `reservations_no_overlap` sigue como respaldo de RF-09.
+- Comando de arranque en producción: `npm run db:migrate && npm run start:prod`.

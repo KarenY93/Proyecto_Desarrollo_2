@@ -7,9 +7,9 @@ import type { MinibarConsumption, SupplyItem } from './supplies.types.js';
  */
 @Injectable()
 export class SuppliesStoreService {
-  private items: SupplyItem[] = [];
-  private stock = new Map<string, Map<string, number>>();
-  private consumptions: MinibarConsumption[] = [];
+  protected items: SupplyItem[] = [];
+  protected stock = new Map<string, Map<string, number>>();
+  protected consumptions: MinibarConsumption[] = [];
 
   constructor() {
     this.resetSeedData();
