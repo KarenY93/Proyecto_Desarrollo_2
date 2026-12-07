@@ -1,0 +1,14 @@
+<footer class="footer">
+  <span class="info">Información sobre Hotel Bahía</span>
+  <span class="versions" aria-label="Versión en ejecución">
+    Web v{{ versions.web.version }} · {{ short(versions.web.commit) }}
+    <span class="sep">|</span>
+    @if (versions.api(); as api) {
+      API v{{ api.version }} · {{ short(api.commit) }}
+    } @else if (versions.api() === null) {
+      API no disponible
+    } @else {
+      API …
+    }
+  </span>
+</footer>

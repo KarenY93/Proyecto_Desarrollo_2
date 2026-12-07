@@ -1,11 +1,6 @@
-<header class="app-navbar">
-  <div class="navbar-brand">Hotel Bahía</div>
-  <nav class="navbar-links">
-    <a routerLink="/availability" routerLinkActive="active">Disponibilidad</a>
-    <a routerLink="/reservations" routerLinkActive="active">Reservas</a>
-  </nav>
-</header>
-
-<main class="app-main">
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<app-navbar />
+<main id="contenido" class="app-main">
   <router-outlet />
 </main>
+<app-footer />
