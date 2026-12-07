@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { roleGuard } from './core/auth/auth.guard';
+import { CatalogPageComponent } from './features/catalog/catalog-page.component';
 import { AvailabilityPageComponent } from './features/availability/availability-page.component';
 import { HomePageComponent } from './features/home/home-page.component';
 import { LoginPageComponent } from './features/auth/login-page.component';
@@ -17,7 +18,7 @@ export const routes: Routes = [
   { path: 'login', component: LoginPageComponent, title: 'Iniciar sesión · Hotel Bahía' },
 
   // Público
-  { path: 'catalog', component: ComingSoonPageComponent, data: { title: 'Catálogo', rf: 'RF-01' } },
+  { path: 'catalog', component: CatalogPageComponent, title: 'Catálogo · Hotel Bahía' },
   { path: 'offers', component: ComingSoonPageComponent, data: { title: 'Ofertas' } },
 
   // Huésped

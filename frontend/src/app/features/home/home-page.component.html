@@ -1,14 +1,31 @@
-<section class="hero" role="img" aria-label="Vista de la bahía y la piscina del hotel">
-  <div class="hero-content">
-    <p class="eyebrow">Hotel Bahía</p>
-    <h1>Tu descanso comienza aquí</h1>
-    <p class="lead">
-      Habitaciones frente al mar, atención cercana y todo lo que necesitas para
-      una estadía tranquila.
-    </p>
-    @if (session(); as s) {
-      <p class="welcome">Hola, {{ s.username }}.</p>
-    }
-    <a routerLink="/catalog" class="btn">Ver catálogo</a>
-  </div>
-</section>
+<div class="home">
+  <section class="intro">
+    <div class="gallery">
+      <app-image-carousel [slides]="slides()" />
+    </div>
+    <div class="text">
+      <h1>Bienvenidos a Hotel Bahía</h1>
+      <h2>Tu descanso comienza aquí</h2>
+      <p>
+        Frente al mar, Hotel Bahía ofrece habitaciones cómodas, atención cercana
+        y todo lo necesario para una estadía tranquila, ya sea por trabajo o en
+        familia.
+      </p>
+      <p>
+        Consulta nuestras habitaciones, revisa la disponibilidad para tus fechas
+        y reserva en pocos pasos.
+      </p>
+    </div>
+  </section>
+
+  @if (featured().length) {
+    <section class="featured">
+      <h2>Habitaciones destacadas</h2>
+      <div class="cards">
+        @for (room of featured(); track room.id) {
+          <app-room-card [room]="room" (picked)="openInCatalog($event)" />
+        }
+      </div>
+    </section>
+  }
+</div>
