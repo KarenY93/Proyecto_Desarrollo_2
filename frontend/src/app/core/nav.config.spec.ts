@@ -12,7 +12,7 @@ describe('navFor', () => {
   });
 
   it('recepcionista y administrador tienen su propia barra', () => {
-    expect(labels('RECEPCIONISTA')).toEqual(['Inicio', 'Reservas', 'Disponibilidad', 'Recepción', 'Habitaciones', 'Inventario']);
+    expect(labels('RECEPCIONISTA')).toEqual(['Inicio', 'Reservas', 'Disponibilidad', 'Nueva reserva', 'Recepción', 'Habitaciones', 'Inventario']);
     expect(labels('ADMINISTRADOR')).toEqual(['Inicio', 'Reservas', 'Habitaciones', 'Inventario', 'Reportes', 'Usuarios']);
   });
 });

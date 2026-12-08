@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { roleGuard } from './core/auth/auth.guard';
+import { BookingPageComponent } from './features/booking/booking-page.component';
 import { CatalogPageComponent } from './features/catalog/catalog-page.component';
 import { AvailabilityPageComponent } from './features/availability/availability-page.component';
 import { HomePageComponent } from './features/home/home-page.component';
@@ -35,6 +36,12 @@ export const routes: Routes = [
     component: AvailabilityPageComponent,
     canActivate: [roleGuard(...staff)],
     title: 'Disponibilidad · Hotel Bahía',
+  },
+  {
+    path: 'booking',
+    component: BookingPageComponent,
+    canActivate: [roleGuard(...staff)],
+    title: 'Nueva reserva · Hotel Bahía',
   },
   {
     path: 'reservations',

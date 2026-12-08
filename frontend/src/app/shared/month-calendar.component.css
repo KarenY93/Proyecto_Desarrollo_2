@@ -1,0 +1,82 @@
+.cal {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+}
+
+.head {
+  padding: 0.6rem;
+  background: var(--azul-profundo);
+  color: #f8f6f0;
+  text-align: center;
+  font-family: var(--fuente-titulos);
+  font-size: 1.05rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.weekdays span {
+  padding: 0.4rem 0;
+  background: var(--surface-alt);
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.day {
+  position: relative;
+  min-height: 2.9rem;
+  padding: 0.3rem;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font: 0.85rem var(--fuente-textos);
+  text-align: left;
+  cursor: pointer;
+}
+
+.day:hover:not(:disabled):not(.edge) {
+  background: var(--surface-alt);
+}
+
+.day:disabled {
+  color: var(--text-muted);
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.day.range {
+  background: var(--surface-alt);
+}
+
+.day.edge {
+  background: var(--primary);
+  color: var(--primary-text);
+  font-weight: 700;
+}
+
+.dot {
+  position: absolute;
+  right: 0.45rem;
+  bottom: 0.4rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.edge .dot {
+  background: var(--primary-text);
+}
+
+.blank {
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  background: var(--bg);
+}

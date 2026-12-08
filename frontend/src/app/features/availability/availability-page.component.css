@@ -16,19 +16,19 @@
 .page-header h1 {
   margin: 0;
   font-size: 1.75rem;
-  color: #0f172a;
+  color: var(--heading);
 }
 
 .subtitle {
   margin: 0.25rem 0 0;
-  color: #475569;
+  color: var(--text-muted);
   font-size: 0.95rem;
 }
 
 .tab-switcher {
   display: flex;
   gap: 0.5rem;
-  background: #e2e8f0;
+  background: var(--surface-alt);
   padding: 0.25rem;
   border-radius: 0.5rem;
 }
@@ -39,18 +39,18 @@
   padding: 0.5rem 1rem;
   border-radius: 0.375rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--text);
   cursor: pointer;
 }
 
 .tab-switcher button.active {
-  background: #0f766e;
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--primary-text);
 }
 
 .card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem;
   margin-bottom: 1.25rem;
@@ -70,20 +70,20 @@
   gap: 0.35rem;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--text);
 }
 
 input,
 select {
   padding: 0.55rem 0.75rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
   font-size: 0.95rem;
 }
 
 .btn-primary {
-  background: #0f766e;
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--primary-text);
   border: none;
   padding: 0.6rem 1.25rem;
   border-radius: 0.5rem;
@@ -93,9 +93,9 @@ select {
 }
 
 .btn-secondary {
-  background: #f1f5f9;
-  color: #0f172a;
-  border: 1px solid #cbd5e1;
+  background: var(--surface-alt);
+  color: var(--heading);
+  border: 1px solid var(--border);
   padding: 0.55rem 1rem;
   border-radius: 0.5rem;
   font-weight: 600;
@@ -103,9 +103,9 @@ select {
 }
 
 .alert-error {
-  background: #fef2f2;
-  color: #b91c1c;
-  border: 1px solid #fecaca;
+  background: var(--bad-bg);
+  color: var(--bad-text);
+  border: 1px solid var(--bad-border);
   padding: 0.85rem 1rem;
   border-radius: 0.5rem;
   margin-bottom: 1rem;
@@ -113,7 +113,7 @@ select {
 
 .results-meta {
   margin-bottom: 1rem;
-  color: #334155;
+  color: var(--text);
 }
 
 .rooms-grid {
@@ -123,8 +123,8 @@ select {
 }
 
 .room-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem;
   display: flex;
@@ -141,12 +141,12 @@ select {
 .room-number {
   font-size: 1.15rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--heading);
 }
 
 .room-type-badge {
-  background: #ccfbf1;
-  color: #115e59;
+  background: var(--teal-bg);
+  color: var(--teal-text);
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
   font-size: 0.8rem;
@@ -155,7 +155,7 @@ select {
 
 .room-desc {
   margin: 0;
-  color: #475569;
+  color: var(--text-muted);
   font-size: 0.9rem;
 }
 
@@ -163,7 +163,7 @@ select {
   display: flex;
   justify-content: space-between;
   font-size: 0.85rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .amenities {
@@ -173,8 +173,8 @@ select {
 }
 
 .amenity-chip {
-  background: #f1f5f9;
-  color: #334155;
+  background: var(--surface-alt);
+  color: var(--text);
   padding: 0.2rem 0.5rem;
   border-radius: 0.375rem;
   font-size: 0.75rem;
@@ -183,7 +183,7 @@ select {
 .room-card-footer {
   margin-top: auto;
   padding-top: 0.75rem;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--surface-alt);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -191,11 +191,11 @@ select {
 
 .rate strong {
   font-size: 1.1rem;
-  color: #0f766e;
+  color: var(--primary);
 }
 
 .rate span {
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 0.85rem;
 }
 
@@ -218,7 +218,7 @@ select {
   flex-wrap: wrap;
   gap: 1rem;
   font-size: 0.85rem;
-  color: #334155;
+  color: var(--text);
 }
 
 .legend-item {
@@ -234,10 +234,10 @@ select {
   display: inline-block;
 }
 
-.dot.available { background: #ecfdf5; border: 1px solid #a7f3d0; }
-.dot.reserved { background: #fef3c7; border: 1px solid #fcd34d; }
-.dot.occupied { background: #fee2e2; border: 1px solid #fca5a5; }
-.dot.maintenance { background: #e2e8f0; border: 1px solid #94a3b8; }
+.dot.available { background: var(--ok-bg); border: 1px solid var(--ok-border); }
+.dot.reserved { background: var(--warn-bg); border: 1px solid var(--warn-border); }
+.dot.occupied { background: var(--bad-bg); border: 1px solid var(--bad-border); }
+.dot.maintenance { background: var(--surface-alt); border: 1px solid var(--text-muted); }
 
 .kpi-row {
   display: grid;
@@ -247,8 +247,8 @@ select {
 }
 
 .kpi-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1rem;
   display: flex;
@@ -258,19 +258,19 @@ select {
 
 .kpi-label {
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--text-muted);
 }
 
 .kpi-card strong {
   font-size: 1.4rem;
-  color: #0f172a;
+  color: var(--heading);
 }
 
 .calendar-table-wrapper {
   overflow-x: auto;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .calendar-table {
@@ -281,7 +281,7 @@ select {
 
 .calendar-table th,
 .calendar-table td {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   text-align: center;
   padding: 0.35rem;
   min-width: 28px;
@@ -290,7 +290,7 @@ select {
 .sticky-col {
   position: sticky;
   left: 0;
-  background: #f8fafc;
+  background: var(--bg);
   z-index: 1;
   text-align: left !important;
   min-width: 135px !important;
@@ -303,7 +303,7 @@ select {
 }
 
 .room-label small {
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 0.7rem;
 }
 
@@ -311,15 +311,15 @@ select {
   font-weight: 700;
 }
 
-.status-available { background: #ecfdf5; color: #065f46; }
-.status-reserved { background: #fef3c7; color: #92400e; }
-.status-occupied { background: #fee2e2; color: #991b1b; }
-.status-maintenance { background: #e2e8f0; color: #475569; }
+.status-available { background: var(--ok-bg); color: var(--ok-text); }
+.status-reserved { background: var(--warn-bg); color: var(--warn-text); }
+.status-occupied { background: var(--bad-bg); color: var(--bad-text); }
+.status-maintenance { background: var(--surface-alt); color: var(--text-muted); }
 
 .empty-state {
   text-align: center;
   padding: 2rem;
-  color: #64748b;
-  background: #f8fafc;
+  color: var(--text-muted);
+  background: var(--bg);
   border-radius: 0.75rem;
 }

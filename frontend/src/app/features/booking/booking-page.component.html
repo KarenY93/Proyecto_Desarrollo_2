@@ -1,0 +1,116 @@
+<section class="booking">
+  <h1>Nueva reserva</h1>
+
+  <form class="searchbar card" (ngSubmit)="search()" novalidate>
+    <input
+      type="search"
+      name="q"
+      placeholder="Buscar habitación"
+      aria-label="Buscar tipo de habitación"
+      [ngModel]="searchText()"
+      (ngModelChange)="searchText.set($event)"
+    />
+    <button type="submit" class="btn">Buscar</button>
+  </form>
+
+  <div class="types" role="group" aria-label="Tipos de habitación">
+    @for (t of filteredTypes(); track t.id) {
+      <button
+        type="button"
+        class="chip"
+        [class.on]="t.id === selectedTypeId()"
+        [attr.aria-pressed]="t.id === selectedTypeId()"
+        (click)="selectType(t)"
+      >
+        {{ t.name }}
+      </button>
+    } @empty {
+      <span class="muted">No hay tipos que coincidan.</span>
+    }
+  </div>
+
+  <div class="stepbar" aria-label="Progreso de la reserva">
+    <strong class="current-type">
+      {{ selectedType() ? 'Habitación ' + selectedType()!.name : 'Elige un tipo de habitación' }}
+    </strong>
+    <ol class="steps">
+      @for (s of steps(); track s.label) {
+        <li [class.done]="s.done" [class.current]="s.current" [attr.aria-current]="s.current ? 'step' : null">
+          <span class="circle">{{ s.done ? '✓' : $index + 1 }}</span>
+          <span class="step-label">{{ s.label }}</span>
+        </li>
+      }
+    </ol>
+  </div>
+
+  <div class="layout">
+    <aside class="panel">
+      <h2>Seleccionar días</h2>
+      <label class="field">
+        <span>Entrada</span>
+        <input type="date" name="checkIn" [min]="today" [ngModel]="checkIn()" (ngModelChange)="onCheckInInput($event)" />
+      </label>
+      <label class="field">
+        <span>Salida</span>
+        <input type="date" name="checkOut" [min]="checkIn() ? nextDay(checkIn(), 1) : today" [ngModel]="checkOut()" (ngModelChange)="onCheckOutInput($event)" />
+      </label>
+      <label class="field inline">
+        <span>Adultos</span>
+        <select name="adults" [ngModel]="adults()" (ngModelChange)="adults.set($event)">
+          @for (n of counts; track n) {
+            <option [ngValue]="n">{{ n }}</option>
+          }
+        </select>
+      </label>
+      <label class="field inline">
+        <span>Niños</span>
+        <select name="children" [ngModel]="children()" (ngModelChange)="children.set($event)">
+          <option [ngValue]="0">0</option>
+          @for (n of counts; track n) {
+            <option [ngValue]="n">{{ n }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" class="btn dark" (click)="reset()">Cancelar reservación</button>
+    </aside>
+
+    <div class="calendars">
+      <div class="nav">
+        <button type="button" class="arrow" (click)="shiftMonths(-1)" [disabled]="!canGoBack()" aria-label="Meses anteriores">‹</button>
+        <span class="range" aria-live="polite">{{ rangeLabel() }}</span>
+        <button type="button" class="arrow" (click)="shiftMonths(1)" aria-label="Meses siguientes">›</button>
+      </div>
+      <div class="months">
+        @for (m of months(); track m.year * 100 + m.month) {
+          <app-month-calendar
+            [year]="m.year"
+            [month]="m.month"
+            [minDate]="today"
+            [start]="checkIn()"
+            [end]="checkOut()"
+            [markedDays]="markedFor(m.year, m.month)"
+            (picked)="onPick($event)"
+          />
+        }
+      </div>
+
+      <div class="legend">
+        <span><i class="dot"></i> Sin habitaciones libres</span>
+        <span><i class="swatch"></i> Seleccionado</span>
+      </div>
+
+      @if (message()) {
+        <p class="msg" role="alert">{{ message() }}</p>
+      }
+      @if (loadError()) {
+        <p class="msg" role="alert">{{ loadError() }}</p>
+      }
+
+      <div class="actions">
+        <button type="button" class="btn" [disabled]="!canContinue()" (click)="next()">
+          {{ continuing() ? 'Verificando…' : 'Continuar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

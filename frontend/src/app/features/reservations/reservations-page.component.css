@@ -15,7 +15,7 @@
 
 .subtitle {
   margin: 0.25rem 0 0;
-  color: #475569;
+  color: var(--text-muted);
   font-size: 0.95rem;
 }
 
@@ -33,8 +33,8 @@
 }
 
 .card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 0.75rem;
   padding: 1.25rem;
 }
@@ -62,20 +62,20 @@ label {
   gap: 0.3rem;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--text);
 }
 
 input,
 select {
   padding: 0.55rem 0.7rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
   font-size: 0.9rem;
 }
 
 .quote-box {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--bg);
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
   padding: 0.85rem;
   display: flex;
@@ -95,25 +95,25 @@ select {
 }
 
 .quote-line.highlight {
-  color: #b45309;
+  color: var(--warn-text);
 }
 
 .quote-line.total {
-  border-top: 1px solid #cbd5e1;
+  border-top: 1px solid var(--border);
   padding-top: 0.4rem;
   margin-top: 0.25rem;
   font-size: 1rem;
-  color: #0f766e;
+  color: var(--primary);
 }
 
 .policy-note {
-  color: #64748b;
+  color: var(--text-muted);
   font-size: 0.78rem;
 }
 
 .btn-primary {
-  background: #0f766e;
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--primary-text);
   border: none;
   padding: 0.7rem 1.2rem;
   border-radius: 0.5rem;
@@ -134,15 +134,15 @@ select {
 }
 
 .alert-success {
-  background: #ecfdf5;
-  color: #065f46;
-  border: 1px solid #a7f3d0;
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  border: 1px solid var(--ok-border);
 }
 
 .alert-error {
-  background: #fef2f2;
-  color: #b91c1c;
-  border: 1px solid #fecaca;
+  background: var(--bad-bg);
+  color: var(--bad-text);
+  border: 1px solid var(--bad-border);
 }
 
 .list-header {
@@ -170,7 +170,7 @@ select {
 }
 
 .reservation-item {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   border-radius: 0.5rem;
   padding: 0.9rem;
   display: flex;
@@ -187,7 +187,7 @@ select {
 .res-code {
   font-family: monospace;
   font-size: 1rem;
-  color: #0f172a;
+  color: var(--heading);
 }
 
 .status-badge {
@@ -195,26 +195,26 @@ select {
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 700;
-  background: #e2e8f0;
-  color: #334155;
+  background: var(--surface-alt);
+  color: var(--text);
 }
 
-.status-badge[data-status='PENDIENTE'] { background: #fef3c7; color: #92400e; }
-.status-badge[data-status='CONFIRMADA'] { background: #ccfbf1; color: #115e59; }
-.status-badge[data-status='EN_CURSO'] { background: #dbeafe; color: #1e40af; }
-.status-badge[data-status='FINALIZADA'] { background: #e2e8f0; color: #334155; }
-.status-badge[data-status='CANCELADA'] { background: #fee2e2; color: #991b1b; }
+.status-badge[data-status='PENDIENTE'] { background: var(--warn-bg); color: var(--warn-text); }
+.status-badge[data-status='CONFIRMADA'] { background: var(--teal-bg); color: var(--teal-text); }
+.status-badge[data-status='EN_CURSO'] { background: var(--info-bg); color: var(--info-text); }
+.status-badge[data-status='FINALIZADA'] { background: var(--surface-alt); color: var(--text); }
+.status-badge[data-status='CANCELADA'] { background: var(--bad-bg); color: var(--bad-text); }
 
 .res-meta {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
   font-size: 0.85rem;
-  color: #475569;
+  color: var(--text-muted);
 }
 
 .cancel-info {
-  color: #b91c1c;
+  color: var(--bad-text);
   font-weight: 600;
 }
 
@@ -234,17 +234,17 @@ select {
 }
 
 .btn-confirm {
-  background: #0f766e;
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--primary-text);
 }
 
 .btn-cancel {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--bad-bg);
+  color: var(--bad-text);
 }
 
 .empty-state {
-  color: #64748b;
+  color: var(--text-muted);
   text-align: center;
   padding: 1.5rem;
 }
