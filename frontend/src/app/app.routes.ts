@@ -6,6 +6,7 @@ import { AvailabilityPageComponent } from './features/availability/availability-
 import { HomePageComponent } from './features/home/home-page.component';
 import { LoginPageComponent } from './features/auth/login-page.component';
 import { MyReservationsPageComponent } from './features/my-reservations/my-reservations-page.component';
+import { ReceptionPageComponent } from './features/reception/reception-page.component';
 import { ReservationsPageComponent } from './features/reservations/reservations-page.component';
 import { ComingSoonPageComponent } from './features/shared/coming-soon-page.component';
 
@@ -52,9 +53,9 @@ export const routes: Routes = [
   },
   {
     path: 'reception',
-    component: ComingSoonPageComponent,
+    component: ReceptionPageComponent,
     canActivate: [roleGuard('RECEPCIONISTA')],
-    data: { title: 'Recepción', rf: 'RF-06' },
+    title: 'Recepción · Hotel Bahía',
   },
   {
     path: 'rooms',
