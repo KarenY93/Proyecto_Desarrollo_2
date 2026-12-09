@@ -6,6 +6,7 @@ import { AvailabilityPageComponent } from './features/availability/availability-
 import { HomePageComponent } from './features/home/home-page.component';
 import { LoginPageComponent } from './features/auth/login-page.component';
 import { MyReservationsPageComponent } from './features/my-reservations/my-reservations-page.component';
+import { ReportsPageComponent } from './features/reports/reports-page.component';
 import { ReservationsPageComponent } from './features/reservations/reservations-page.component';
 import { ComingSoonPageComponent } from './features/shared/coming-soon-page.component';
 
@@ -72,9 +73,9 @@ export const routes: Routes = [
   // Solo administración
   {
     path: 'reports',
-    component: ComingSoonPageComponent,
+    component: ReportsPageComponent,
     canActivate: [roleGuard('ADMINISTRADOR')],
-    data: { title: 'Reportes', rf: 'RF-07' },
+    title: 'Reportes · Hotel Bahía',
   },
   {
     path: 'users',
