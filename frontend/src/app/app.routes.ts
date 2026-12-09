@@ -6,6 +6,7 @@ import { AvailabilityPageComponent } from './features/availability/availability-
 import { HomePageComponent } from './features/home/home-page.component';
 import { LoginPageComponent } from './features/auth/login-page.component';
 import { MyReservationsPageComponent } from './features/my-reservations/my-reservations-page.component';
+import { OffersPageComponent } from './features/offers/offers-page.component';
 import { ReservationsPageComponent } from './features/reservations/reservations-page.component';
 import { ComingSoonPageComponent } from './features/shared/coming-soon-page.component';
 
@@ -21,7 +22,7 @@ export const routes: Routes = [
 
   // Público
   { path: 'catalog', component: CatalogPageComponent, title: 'Catálogo · Hotel Bahía' },
-  { path: 'offers', component: ComingSoonPageComponent, data: { title: 'Ofertas' } },
+  { path: 'offers', component: OffersPageComponent, title: 'Ofertas · Hotel Bahía' },
 
   // Huésped
   {
