@@ -1,0 +1,257 @@
+.booking {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 2.5rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.8rem;
+}
+
+h2 {
+  margin: 0 0 0.8rem;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.searchbar {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.6rem;
+  background: var(--surface-alt);
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: 0.95rem var(--fuente-textos);
+}
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.8rem 0;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.chip {
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: 700 0.9rem var(--fuente-textos);
+  cursor: pointer;
+}
+
+.chip.on {
+  background: var(--accent);
+  color: var(--azul-profundo);
+}
+
+.stepbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem 1.5rem;
+  margin-bottom: 1.2rem;
+  padding: 0.7rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--surface-alt);
+}
+
+.steps {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+}
+
+.steps li + li::before {
+  content: '';
+  width: 1.4rem;
+  height: 2px;
+  background: var(--text-muted);
+}
+
+.circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.done .circle {
+  background: var(--text);
+  color: var(--surface);
+}
+
+.current .circle {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 16rem 1fr;
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.panel {
+  padding: 1rem;
+  border-radius: 0.6rem;
+  background: var(--surface-alt);
+}
+
+.field {
+  display: block;
+  margin-bottom: 0.8rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.field.inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.field.inline select {
+  width: 5.5rem;
+}
+
+.btn.dark {
+  width: 100%;
+  margin-top: 0.4rem;
+  background: var(--text);
+  color: var(--bg);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 0.7rem;
+}
+
+.range {
+  min-width: 15rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.arrow {
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.arrow:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.legend {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 0.8rem;
+  font-size: 0.85rem;
+}
+
+.legend .dot,
+.legend .swatch {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.3rem;
+  vertical-align: middle;
+}
+
+.legend .dot {
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.legend .swatch {
+  background: var(--primary);
+}
+
+.msg {
+  margin: 0.8rem 0 0;
+  padding: 0.5rem 0.8rem;
+  border-left: 4px solid var(--danger);
+  border-radius: 0.3rem;
+  background: var(--surface-alt);
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .steps li:not(.current) .step-label {
+    display: none;
+  }
+
+  .steps li + li::before {
+    width: 0.8rem;
+  }
+
+  .months {
+    grid-template-columns: 1fr;
+  }
+
+  .range {
+    min-width: 0;
+  }
+}

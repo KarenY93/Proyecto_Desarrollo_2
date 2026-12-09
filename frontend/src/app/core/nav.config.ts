@@ -22,6 +22,7 @@ export const NAV_BY_ROLE: Record<Role | 'PUBLICO', NavItem[]> = {
     { label: 'Inicio', path: '/' },
     { label: 'Reservas', path: '/reservations' },
     { label: 'Disponibilidad', path: '/availability' },
+    { label: 'Nueva reserva', path: '/booking' },
     { label: 'Recepción', path: '/reception' },
     { label: 'Habitaciones', path: '/rooms' },
     { label: 'Inventario', path: '/inventory' },

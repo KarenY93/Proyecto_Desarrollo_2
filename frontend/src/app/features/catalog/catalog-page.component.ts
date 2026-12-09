@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { todayIso } from '../../shared/date-utils';
 import { CatalogApiService } from './catalog-api.service';
 import {
   CatalogFilters,
@@ -26,7 +27,7 @@ export class CatalogPageComponent implements OnInit {
   protected readonly searchText = signal('');
 
   protected readonly guestOptions = [1, 2, 3, 4, 5, 6];
-  protected readonly today = new Date().toISOString().slice(0, 10);
+  protected readonly today = todayIso();
 
   protected readonly items = signal<RoomTypeItem[]>([]);
   /** Todos los tipos (sin filtrar), para llenar el selector de tipo. */

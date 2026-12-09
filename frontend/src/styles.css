@@ -24,6 +24,22 @@
   --border: #d9d2c3;
   --danger: #b3261e;
   --focus: #1b6ef3;
+  color-scheme: light;
+
+  /* Colores de estado (fondo, texto, borde) */
+  --ok-bg: #ecfdf5;
+  --ok-text: #065f46;
+  --ok-border: #a7f3d0;
+  --teal-bg: #ccfbf1;
+  --teal-text: #115e59;
+  --warn-bg: #fef3c7;
+  --warn-text: #92400e;
+  --warn-border: #fcd34d;
+  --bad-bg: #fee2e2;
+  --bad-text: #991b1b;
+  --bad-border: #fecaca;
+  --info-bg: #dbeafe;
+  --info-text: #1e40af;
 }
 
 :root[data-theme='dark'] {
@@ -41,6 +57,20 @@
   --border: #2b4752;
   --danger: #f2998f;
   --focus: #7fb0ff;
+  color-scheme: dark;
+  --ok-bg: #123a2f;
+  --ok-text: #8fe3c3;
+  --ok-border: #1f6b55;
+  --teal-bg: #14424a;
+  --teal-text: #7fd6d0;
+  --warn-bg: #3d3216;
+  --warn-text: #f1cf84;
+  --warn-border: #7a6420;
+  --bad-bg: #43211f;
+  --bad-text: #f4a49d;
+  --bad-border: #7a3a35;
+  --info-bg: #1b2f52;
+  --info-text: #a9c3f5;
 }
 
 * {
@@ -65,6 +95,14 @@ h3 {
 
 a {
   color: var(--primary);
+}
+
+/* Valores por defecto de los campos; cada pantalla puede sobrescribirlos. */
+input:not([type='checkbox']):not([type='radio']),
+select,
+textarea {
+  background: var(--surface);
+  color: var(--text);
 }
 
 :focus-visible {

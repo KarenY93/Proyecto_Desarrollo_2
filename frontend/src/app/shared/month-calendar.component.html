@@ -1,0 +1,32 @@
+<div class="cal">
+  <div class="head">{{ title() }}</div>
+  <div class="grid weekdays" aria-hidden="true">
+    @for (w of weekdays; track $index) {
+      <span>{{ w }}</span>
+    }
+  </div>
+  <div class="grid">
+    @for (cell of cells(); track $index) {
+      @if (cell; as c) {
+        <button
+          type="button"
+          class="day"
+          [class.range]="inRange(c.iso)"
+          [class.edge]="c.iso === start() || c.iso === end()"
+          [attr.data-date]="c.iso"
+          [attr.aria-label]="label(c.iso)"
+          [attr.aria-pressed]="inRange(c.iso)"
+          [disabled]="!!minDate() && c.iso < minDate()"
+          (click)="picked.emit(c.iso)"
+        >
+          {{ c.day }}
+          @if (markedDays().has(c.iso)) {
+            <i class="dot"></i>
+          }
+        </button>
+      } @else {
+        <span class="blank"></span>
+      }
+    }
+  </div>
+</div>
