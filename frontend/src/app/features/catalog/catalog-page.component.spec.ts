@@ -114,4 +114,23 @@ describe('CatalogPageComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('[role=alert]')?.textContent).toContain('No se pudo cargar');
   });
+
+  it('el botón Reservar enlaza a /booking con el tipo elegido y filtros de fecha/huéspedes', () => {
+    const { fixture, el, requests, flushAll } = setup();
+    flushAll();
+    fixture.componentInstance.filters = {
+      ...fixture.componentInstance.filters,
+      checkIn: '2027-02-01',
+      checkOut: '2027-02-04',
+      guests: 2,
+    };
+    el.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
+    requests()[0].flush([{ ...ROOMS[1], availableRooms: 2 }]);
+    fixture.detectChanges();
+    const link = el.querySelector<HTMLAnchorElement>('a.reserve-btn');
+    expect(link?.getAttribute('href')).toContain('/booking');
+    expect(link?.getAttribute('href')).toContain('roomTypeId=t2');
+    expect(link?.getAttribute('href')).toContain('checkIn=2027-02-01');
+    expect(link?.getAttribute('href')).toContain('guests=2');
+  });
 });

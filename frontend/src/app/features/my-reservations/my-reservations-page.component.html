@@ -1,0 +1,159 @@
+<section class="my-res">
+  <header class="head">
+    <div>
+      <h1>Mis reservas</h1>
+      <p class="muted">Consulta una reserva con su código y el correo con el que la hiciste, o revisa aquí las que hiciste desde este dispositivo. Puedes cancelar sin cargo hasta 48 h antes.</p>
+    </div>
+    <a routerLink="/booking" class="btn">Nueva reserva</a>
+  </header>
+
+  <form class="card filters" (ngSubmit)="search()" novalidate>
+    <label class="field">
+      <span>Correo de la reserva (para buscar por código)</span>
+      <input
+        type="email"
+        name="guestEmail"
+        placeholder="ana@correo.com"
+        [ngModel]="emailFilter()"
+        (ngModelChange)="emailFilter.set($event)"
+      />
+    </label>
+
+    <label class="field">
+      <span>Código único</span>
+      <input
+        type="search"
+        name="code"
+        placeholder="HB-2026-..."
+        [ngModel]="codeFilter()"
+        (ngModelChange)="codeFilter.set($event)"
+      />
+    </label>
+
+    <label class="field">
+      <span>Estado</span>
+      <select
+        name="status"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="onStatusChange($event)"
+      >
+        <option value="">Todos</option>
+        <option value="PENDIENTE">Pendiente</option>
+        <option value="CONFIRMADA">Confirmada</option>
+        <option value="EN_CURSO">En curso</option>
+        <option value="FINALIZADA">Finalizada</option>
+        <option value="CANCELADA">Cancelada</option>
+      </select>
+    </label>
+
+    <div class="filter-actions">
+      <button type="submit" class="btn">Buscar</button>
+      @if (emailFilter() || codeFilter() || statusFilter()) {
+        <button type="button" class="btn secondary" (click)="clearFilters()">Limpiar</button>
+      }
+    </div>
+  </form>
+
+  @if (banner(); as b) {
+    <div class="alert" [class.alert-warn]="b.warn" [class.alert-ok]="!b.warn" role="status">
+      {{ b.text }}
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-bad" role="alert">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <p class="card empty" role="status">Cargando tus reservas…</p>
+  } @else if (!hasCriteria()) {
+    <div class="card empty">
+      <p>Escribe el código de tu reserva (<code>HB-...</code>) y el correo con el que reservaste para consultarla.</p>
+      <a routerLink="/catalog" class="btn">Explorar habitaciones</a>
+    </div>
+  } @else if (searched() && reservations().length === 0 && !error()) {
+    <div class="card empty">
+      <p>No encontramos reservas que coincidan con tu búsqueda.</p>
+      <a routerLink="/booking" class="btn">Crear una reserva</a>
+    </div>
+  } @else {
+    <div class="res-list">
+      @for (res of reservations(); track res.id) {
+        <article class="card res-card">
+          <div class="res-top">
+            <div>
+              <strong class="res-code">{{ res.code }}</strong>
+              <span class="room-tag">{{ roomLabel(res.roomId) }}</span>
+            </div>
+            <span class="status-badge" [attr.data-status]="res.status">
+              {{ statusLabels[res.status] }}
+            </span>
+          </div>
+
+          <div class="res-body">
+            <div class="res-info">
+              <p><strong>Huésped:</strong> {{ res.guestName }} ({{ res.guestEmail }})</p>
+              <p><strong>Estadía:</strong> {{ res.checkIn }} → {{ res.checkOut }} ({{ res.nights }} {{ res.nights === 1 ? 'noche' : 'noches' }} · {{ res.guests }} {{ res.guests === 1 ? 'persona' : 'personas' }})</p>
+            </div>
+
+            <div class="res-totals">
+              <span>Base: {{ cop(res.baseRate * res.nights) }}</span>
+              @if (res.highSeasonSurcharge > 0) {
+                <span class="surcharge">Temp. alta: +{{ cop(res.highSeasonSurcharge) }}</span>
+              }
+              <strong class="total">Total: {{ cop(res.totalAmount) }}</strong>
+            </div>
+          </div>
+
+          @if (res.status === 'CANCELADA') {
+            <p class="cancel-note">
+              @if (res.cancellationFee > 0) {
+                Cargo por cancelación tardía: {{ cop(res.cancellationFee) }}
+              } @else {
+                Cancelada sin cargo.
+              }
+            </p>
+          }
+
+          @if (canCancel(res)) {
+            @if (confirmCancelId() === res.id) {
+              <div class="confirm-box" role="region" aria-label="Confirmar cancelación">
+                <p>
+                  @if (estimatedFee(res) === 0) {
+                    Cancelación gratuita (faltan al menos 48 horas para el check-in).
+                  } @else {
+                    Faltan menos de 48 horas para el check-in. Aplicará un cargo de <strong>{{ cop(estimatedFee(res)) }}</strong>.
+                  }
+                </p>
+                <div class="confirm-actions">
+                  <button
+                    type="button"
+                    class="btn danger"
+                    [disabled]="cancellingId() === res.id"
+                    (click)="confirmCancel(res)"
+                  >
+                    {{ cancellingId() === res.id ? 'Cancelando…' : 'Confirmar cancelación' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn secondary"
+                    [disabled]="cancellingId() === res.id"
+                    (click)="dismissCancel()"
+                  >
+                    Mantener reserva
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <div class="res-actions">
+                <button type="button" class="btn secondary" (click)="askCancel(res)">
+                  Cancelar reserva
+                </button>
+              </div>
+            }
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

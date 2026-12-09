@@ -1,10 +1,11 @@
 import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ImageCarouselComponent } from '../../shared/image-carousel.component';
 import { RoomTypeItem, formatCop } from './catalog.models';
 
 @Component({
   selector: 'app-room-detail',
-  imports: [ImageCarouselComponent],
+  imports: [ImageCarouselComponent, RouterLink],
   template: `
     <section class="detail" aria-live="polite">
       <h2 class="title">Detalles de la habitación</h2>
@@ -29,6 +30,11 @@ import { RoomTypeItem, formatCop } from './catalog.models';
           }
         </ul>
       }
+      <div class="detail-actions">
+        <a class="btn reserve-btn" [routerLink]="['/booking']" [queryParams]="bookingQuery()">
+          Reservar
+        </a>
+      </div>
     </section>
   `,
   styles: `
@@ -78,15 +84,40 @@ import { RoomTypeItem, formatCop } from './catalog.models';
       border-radius: 999px;
       font-size: 0.82rem;
     }
+    .detail-actions {
+      margin-top: 1.1rem;
+    }
+    .reserve-btn {
+      width: 100%;
+    }
   `,
 })
 export class RoomDetailComponent {
   readonly room = input.required<RoomTypeItem>();
+  readonly checkIn = input('');
+  readonly checkOut = input('');
+  readonly guests = input<number | null>(null);
   protected readonly cop = formatCop;
   protected readonly slides = computed(() => {
     const room = this.room();
     return room.imageUrls.length
       ? room.imageUrls.map((src) => ({ src, label: room.name }))
       : [{ label: room.name }];
+  });
+  protected readonly bookingQuery = computed(() => {
+    const params: Record<string, string | number> = {
+      roomTypeId: this.room().id,
+    };
+    const checkIn = this.checkIn();
+    const checkOut = this.checkOut();
+    if (checkIn && checkOut && checkOut > checkIn) {
+      params['checkIn'] = checkIn;
+      params['checkOut'] = checkOut;
+    }
+    const guests = this.guests();
+    if (guests && guests > 0) {
+      params['guests'] = guests;
+    }
+    return params;
   });
 }

@@ -5,6 +5,7 @@ import { CatalogPageComponent } from './features/catalog/catalog-page.component'
 import { AvailabilityPageComponent } from './features/availability/availability-page.component';
 import { HomePageComponent } from './features/home/home-page.component';
 import { LoginPageComponent } from './features/auth/login-page.component';
+import { MyReservationsPageComponent } from './features/my-reservations/my-reservations-page.component';
 import { ReservationsPageComponent } from './features/reservations/reservations-page.component';
 import { ComingSoonPageComponent } from './features/shared/coming-soon-page.component';
 
@@ -25,12 +26,12 @@ export const routes: Routes = [
   // Huésped
   {
     path: 'my-reservations',
-    component: ComingSoonPageComponent,
+    component: MyReservationsPageComponent,
     canActivate: [roleGuard('HUESPED')],
-    data: { title: 'Mis reservas', rf: 'RF-03' },
+    title: 'Mis reservas · Hotel Bahía',
   },
 
-  // Recepción y administración
+  // Recepción y administración (Nueva reserva también disponible para huésped)
   {
     path: 'availability',
     component: AvailabilityPageComponent,
@@ -40,7 +41,7 @@ export const routes: Routes = [
   {
     path: 'booking',
     component: BookingPageComponent,
-    canActivate: [roleGuard(...staff)],
+    canActivate: [roleGuard('HUESPED', ...staff)],
     title: 'Nueva reserva · Hotel Bahía',
   },
   {

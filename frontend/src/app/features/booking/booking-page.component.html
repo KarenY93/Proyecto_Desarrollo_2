@@ -1,33 +1,35 @@
 <section class="booking">
   <h1>Nueva reserva</h1>
 
-  <form class="searchbar card" (ngSubmit)="search()" novalidate>
-    <input
-      type="search"
-      name="q"
-      placeholder="Buscar habitación"
-      aria-label="Buscar tipo de habitación"
-      [ngModel]="searchText()"
-      (ngModelChange)="searchText.set($event)"
-    />
-    <button type="submit" class="btn">Buscar</button>
-  </form>
+  @if (stage() === 'dates') {
+    <form class="searchbar card" (ngSubmit)="search()" novalidate>
+      <input
+        type="search"
+        name="q"
+        placeholder="Buscar habitación"
+        aria-label="Buscar tipo de habitación"
+        [ngModel]="searchText()"
+        (ngModelChange)="searchText.set($event)"
+      />
+      <button type="submit" class="btn">Buscar</button>
+    </form>
 
-  <div class="types" role="group" aria-label="Tipos de habitación">
-    @for (t of filteredTypes(); track t.id) {
-      <button
-        type="button"
-        class="chip"
-        [class.on]="t.id === selectedTypeId()"
-        [attr.aria-pressed]="t.id === selectedTypeId()"
-        (click)="selectType(t)"
-      >
-        {{ t.name }}
-      </button>
-    } @empty {
-      <span class="muted">No hay tipos que coincidan.</span>
-    }
-  </div>
+    <div class="types" role="group" aria-label="Tipos de habitación">
+      @for (t of filteredTypes(); track t.id) {
+        <button
+          type="button"
+          class="chip"
+          [class.on]="t.id === selectedTypeId()"
+          [attr.aria-pressed]="t.id === selectedTypeId()"
+          (click)="selectType(t)"
+        >
+          {{ t.name }}
+        </button>
+      } @empty {
+        <span class="muted">No hay tipos que coincidan.</span>
+      }
+    </div>
+  }
 
   <div class="stepbar" aria-label="Progreso de la reserva">
     <strong class="current-type">
@@ -43,74 +45,190 @@
     </ol>
   </div>
 
-  <div class="layout">
-    <aside class="panel">
-      <h2>Seleccionar días</h2>
-      <label class="field">
-        <span>Entrada</span>
-        <input type="date" name="checkIn" [min]="today" [ngModel]="checkIn()" (ngModelChange)="onCheckInInput($event)" />
-      </label>
-      <label class="field">
-        <span>Salida</span>
-        <input type="date" name="checkOut" [min]="checkIn() ? nextDay(checkIn(), 1) : today" [ngModel]="checkOut()" (ngModelChange)="onCheckOutInput($event)" />
-      </label>
-      <label class="field inline">
-        <span>Adultos</span>
-        <select name="adults" [ngModel]="adults()" (ngModelChange)="adults.set($event)">
-          @for (n of counts; track n) {
-            <option [ngValue]="n">{{ n }}</option>
-          }
-        </select>
-      </label>
-      <label class="field inline">
-        <span>Niños</span>
-        <select name="children" [ngModel]="children()" (ngModelChange)="children.set($event)">
-          <option [ngValue]="0">0</option>
-          @for (n of counts; track n) {
-            <option [ngValue]="n">{{ n }}</option>
-          }
-        </select>
-      </label>
-      <button type="button" class="btn dark" (click)="reset()">Cancelar reservación</button>
-    </aside>
+  @if (stage() === 'dates') {
+    <div class="layout">
+      <aside class="panel">
+        <h2>Seleccionar días</h2>
+        <label class="field">
+          <span>Entrada</span>
+          <input type="date" name="checkIn" [min]="today" [ngModel]="checkIn()" (ngModelChange)="onCheckInInput($event)" />
+        </label>
+        <label class="field">
+          <span>Salida</span>
+          <input type="date" name="checkOut" [min]="checkIn() ? nextDay(checkIn(), 1) : today" [ngModel]="checkOut()" (ngModelChange)="onCheckOutInput($event)" />
+        </label>
+        <label class="field inline">
+          <span>Adultos</span>
+          <select name="adults" [ngModel]="adults()" (ngModelChange)="adults.set($event)">
+            @for (n of counts; track n) {
+              <option [ngValue]="n">{{ n }}</option>
+            }
+          </select>
+        </label>
+        <label class="field inline">
+          <span>Niños</span>
+          <select name="children" [ngModel]="children()" (ngModelChange)="children.set($event)">
+            <option [ngValue]="0">0</option>
+            @for (n of counts; track n) {
+              <option [ngValue]="n">{{ n }}</option>
+            }
+          </select>
+        </label>
+        <button type="button" class="btn dark" (click)="reset()">Cancelar reservación</button>
+      </aside>
 
-    <div class="calendars">
-      <div class="nav">
-        <button type="button" class="arrow" (click)="shiftMonths(-1)" [disabled]="!canGoBack()" aria-label="Meses anteriores">‹</button>
-        <span class="range" aria-live="polite">{{ rangeLabel() }}</span>
-        <button type="button" class="arrow" (click)="shiftMonths(1)" aria-label="Meses siguientes">›</button>
-      </div>
-      <div class="months">
-        @for (m of months(); track m.year * 100 + m.month) {
-          <app-month-calendar
-            [year]="m.year"
-            [month]="m.month"
-            [minDate]="today"
-            [start]="checkIn()"
-            [end]="checkOut()"
-            [markedDays]="markedFor(m.year, m.month)"
-            (picked)="onPick($event)"
-          />
+      <div class="calendars">
+        <div class="nav">
+          <button type="button" class="arrow" (click)="shiftMonths(-1)" [disabled]="!canGoBack()" aria-label="Meses anteriores">‹</button>
+          <span class="range" aria-live="polite">{{ rangeLabel() }}</span>
+          <button type="button" class="arrow" (click)="shiftMonths(1)" aria-label="Meses siguientes">›</button>
+        </div>
+        <div class="months">
+          @for (m of months(); track m.year * 100 + m.month) {
+            <app-month-calendar
+              [year]="m.year"
+              [month]="m.month"
+              [minDate]="today"
+              [start]="checkIn()"
+              [end]="checkOut()"
+              [markedDays]="markedFor(m.year, m.month)"
+              (picked)="onPick($event)"
+            />
+          }
+        </div>
+
+        <div class="legend">
+          <span><i class="dot"></i> Sin habitaciones libres</span>
+          <span><i class="swatch"></i> Seleccionado</span>
+        </div>
+
+        @if (message()) {
+          <p class="msg" role="alert">{{ message() }}</p>
         }
-      </div>
+        @if (loadError()) {
+          <p class="msg" role="alert">{{ loadError() }}</p>
+        }
 
-      <div class="legend">
-        <span><i class="dot"></i> Sin habitaciones libres</span>
-        <span><i class="swatch"></i> Seleccionado</span>
-      </div>
-
-      @if (message()) {
-        <p class="msg" role="alert">{{ message() }}</p>
-      }
-      @if (loadError()) {
-        <p class="msg" role="alert">{{ loadError() }}</p>
-      }
-
-      <div class="actions">
-        <button type="button" class="btn" [disabled]="!canContinue()" (click)="next()">
-          {{ continuing() ? 'Verificando…' : 'Continuar' }}
-        </button>
+        <div class="actions">
+          <button type="button" class="btn" [disabled]="!canContinue()" (click)="next()">
+            {{ continuing() ? 'Verificando…' : 'Continuar' }}
+          </button>
+        </div>
       </div>
     </div>
-  </div>
+  } @else if (stage() === 'guest') {
+    <div class="stage-grid">
+      <form class="card guest-form" (ngSubmit)="proceedToConfirm()" novalidate>
+        <h2>Datos del huésped</h2>
+        <p class="muted intro">Ingresa tus datos de contacto para registrar la reserva y consultar tu código único.</p>
+
+        <label class="field">
+          <span>Nombre completo</span>
+          <input
+            type="text"
+            name="guestName"
+            placeholder="Ej. Ana Herrera"
+            [ngModel]="guestName()"
+            (ngModelChange)="guestName.set($event)"
+            required
+          />
+        </label>
+
+        <label class="field">
+          <span>Correo electrónico</span>
+          <input
+            type="email"
+            name="guestEmail"
+            placeholder="ana@correo.com"
+            [ngModel]="guestEmail()"
+            (ngModelChange)="guestEmail.set($event)"
+            required
+          />
+        </label>
+
+        @if (guestFormError()) {
+          <p class="msg" role="alert">{{ guestFormError() }}</p>
+        }
+
+        <div class="stage-actions">
+          <button type="button" class="btn secondary" (click)="backToDates()">Volver a fechas</button>
+          <button type="submit" class="btn">Continuar</button>
+        </div>
+      </form>
+
+      @if (quote(); as q) {
+        <aside class="card summary-card">
+          <h2>Resumen de estadía</h2>
+          <dl class="summary-list">
+            <div><dt>Habitación</dt><dd>Hab. {{ q.roomNumber }} · {{ q.roomTypeName }}</dd></div>
+            <div><dt>Entrada</dt><dd>{{ q.checkIn }}</dd></div>
+            <div><dt>Salida</dt><dd>{{ q.checkOut }}</dd></div>
+            <div><dt>Huéspedes</dt><dd>{{ guests() }}</dd></div>
+            <div><dt>Total estimado</dt><dd><strong>{{ cop(q.totalAmount) }}</strong></dd></div>
+          </dl>
+        </aside>
+      }
+    </div>
+  } @else if (stage() === 'confirm') {
+    @if (quote(); as q) {
+      <div class="card confirm-card">
+        <h2>Confirmar reserva</h2>
+        <div class="confirm-grid">
+          <dl class="summary-list">
+            <div><dt>Huésped</dt><dd>{{ guestName().trim() }}</dd></div>
+            <div><dt>Correo</dt><dd>{{ guestEmail().trim() }}</dd></div>
+            <div><dt>Habitación</dt><dd>Hab. {{ q.roomNumber }} · {{ q.roomTypeName }}</dd></div>
+            <div><dt>Fechas</dt><dd>{{ q.checkIn }} → {{ q.checkOut }} ({{ q.nights }} {{ q.nights === 1 ? 'noche' : 'noches' }})</dd></div>
+            <div><dt>Huéspedes</dt><dd>{{ guests() }}</dd></div>
+          </dl>
+
+          <div class="quote-box">
+            <h3>Desglose de tarifa</h3>
+            <div class="quote-row">
+              <span>{{ q.nights }} {{ q.nights === 1 ? 'noche' : 'noches' }} × {{ cop(q.baseRate) }}</span>
+              <span>{{ cop(q.baseSubtotal) }}</span>
+            </div>
+            @if (q.highSeasonNights > 0) {
+              <div class="quote-row surcharge">
+                <span>Recargo temporada alta ({{ q.highSeasonNights }} noches · +25%)</span>
+                <span>{{ cop(q.highSeasonSurcharge) }}</span>
+              </div>
+            }
+            <div class="quote-row total">
+              <strong>Total estimado</strong>
+              <strong>{{ cop(q.totalAmount) }}</strong>
+            </div>
+            <p class="policy">Cancelación sin cargo hasta 48 horas antes del check-in (15:00 UTC).</p>
+          </div>
+        </div>
+
+        @if (submitError()) {
+          <p class="msg" role="alert">{{ submitError() }}</p>
+        }
+
+        <div class="stage-actions">
+          <button type="button" class="btn secondary" (click)="backToGuest()" [disabled]="submitting()">Editar datos</button>
+          <button type="button" class="btn" (click)="confirmBooking()" [disabled]="submitting()">
+            {{ submitting() ? 'Creando reserva…' : 'Confirmar reserva' }}
+          </button>
+        </div>
+      </div>
+    }
+  } @else if (stage() === 'success') {
+    @if (createdReservation(); as res) {
+      <div class="card success-card">
+        <span class="status-pill ok">Reserva registrada · {{ res.status }}</span>
+        <h2>Tu reserva quedó registrada</h2>
+        <p class="code-box">Código único: <strong>{{ res.code }}</strong></p>
+        <p class="muted">
+          {{ res.checkIn }} → {{ res.checkOut }} ({{ res.nights }} {{ res.nights === 1 ? 'noche' : 'noches' }}) ·
+          Total: <strong>{{ cop(res.totalAmount) }}</strong>
+        </p>
+        <div class="stage-actions center">
+          <a routerLink="/my-reservations" class="btn">Ver Mis Reservas</a>
+          <button type="button" class="btn secondary" (click)="reset()">Hacer otra reserva</button>
+        </div>
+      </div>
+    }
+  }
 </section>
