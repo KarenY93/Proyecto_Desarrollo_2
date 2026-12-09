@@ -232,8 +232,136 @@ select {
   margin-top: 1rem;
 }
 
+.btn.secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.stage-grid,
+.confirm-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 1.2rem;
+  align-items: start;
+}
+
+.guest-form h2,
+.summary-card h2,
+.confirm-card h2 {
+  text-align: left;
+}
+
+.intro {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+}
+
+.summary-list {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+}
+
+.summary-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.4rem;
+}
+
+.summary-list dt {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.summary-list dd {
+  margin: 0;
+  text-align: right;
+}
+
+.quote-box {
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: var(--surface-alt);
+}
+
+.quote-box h3 {
+  margin: 0 0 0.7rem;
+  font-size: 1rem;
+}
+
+.quote-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.3rem 0;
+  font-size: 0.92rem;
+}
+
+.quote-row.surcharge {
+  color: var(--warn-text);
+  background: var(--warn-bg);
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.4rem;
+  margin: 0.25rem 0;
+}
+
+.quote-row.total {
+  border-top: 1px solid var(--border);
+  margin-top: 0.4rem;
+  padding-top: 0.6rem;
+  font-size: 1.05rem;
+}
+
+.policy {
+  margin: 0.6rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.7rem;
+  margin-top: 1.1rem;
+}
+
+.stage-actions.center {
+  justify-content: center;
+}
+
+.success-card {
+  max-width: 36rem;
+  margin: 1rem auto 0;
+  text-align: center;
+}
+
+.status-pill.ok {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.code-box {
+  margin: 0.8rem 0;
+  padding: 0.7rem 1rem;
+  border-radius: 0.6rem;
+  background: var(--surface-alt);
+  font-size: 1.1rem;
+}
+
 @media (max-width: 860px) {
-  .layout {
+  .layout,
+  .stage-grid,
+  .confirm-grid {
     grid-template-columns: 1fr;
   }
 }
