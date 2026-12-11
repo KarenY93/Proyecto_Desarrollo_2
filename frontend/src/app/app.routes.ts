@@ -8,6 +8,7 @@ import { LoginPageComponent } from './features/auth/login-page.component';
 import { MyReservationsPageComponent } from './features/my-reservations/my-reservations-page.component';
 import { ReceptionPageComponent } from './features/reception/reception-page.component';
 import { ReservationsPageComponent } from './features/reservations/reservations-page.component';
+import { RoomsPageComponent } from './features/rooms/rooms-page.component';
 import { ComingSoonPageComponent } from './features/shared/coming-soon-page.component';
 
 const staff = ['RECEPCIONISTA', 'ADMINISTRADOR'] as const;
@@ -59,9 +60,9 @@ export const routes: Routes = [
   },
   {
     path: 'rooms',
-    component: ComingSoonPageComponent,
+    component: RoomsPageComponent,
     canActivate: [roleGuard(...staff)],
-    data: { title: 'Habitaciones', rf: 'RF-04' },
+    title: 'Habitaciones · Hotel Bahía',
   },
   {
     path: 'inventory',
