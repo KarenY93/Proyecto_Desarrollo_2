@@ -6,6 +6,8 @@ import { AvailabilityPageComponent } from './features/availability/availability-
 import { HomePageComponent } from './features/home/home-page.component';
 import { InventoryPageComponent } from './features/inventory/inventory-page.component';
 import { LoginPageComponent } from './features/auth/login-page.component';
+import { RecoverPasswordPageComponent } from './features/auth/recover-password-page.component';
+import { RegisterPageComponent } from './features/auth/register-page.component';
 import { MyReservationsPageComponent } from './features/my-reservations/my-reservations-page.component';
 import { OffersPageComponent } from './features/offers/offers-page.component';
 import { ReportsPageComponent } from './features/reports/reports-page.component';
@@ -19,6 +21,12 @@ const staff = ['RECEPCIONISTA', 'ADMINISTRADOR'] as const;
 export const routes: Routes = [
   { path: '', component: HomePageComponent, title: 'Hotel Bahía' },
   { path: 'login', component: LoginPageComponent, title: 'Iniciar sesión · Hotel Bahía' },
+  { path: 'register', component: RegisterPageComponent, title: 'Crear cuenta · Hotel Bahía' },
+  {
+    path: 'recover-password',
+    component: RecoverPasswordPageComponent,
+    title: 'Recuperar contraseña · Hotel Bahía',
+  },
 
   // Público
   { path: 'catalog', component: CatalogPageComponent, title: 'Catálogo · Hotel Bahía' },
