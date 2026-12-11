@@ -64,9 +64,12 @@ async function run() {
     );
   }
 
-  const catalog = await fetchJsonWithRetry(`${apiUrl}/api/catalog`, 'GET /api/catalog');
+  const catalog = await fetchJsonWithRetry(
+    `${apiUrl}/api/catalog/room-types`,
+    'GET /api/catalog/room-types',
+  );
   if (!Array.isArray(catalog) || catalog.length === 0) {
-    throw new Error('GET /api/catalog no devolvió tipos de habitación.');
+    throw new Error('GET /api/catalog/room-types no devolvió tipos de habitación.');
   }
   console.log(`[OK] Catálogo operativo con ${catalog.length} tipo(s) de habitación.`);
 
