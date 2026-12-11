@@ -6,7 +6,16 @@
   (keydown.arrowLeft)="move(-1)"
   (keydown.arrowRight)="move(1)"
 >
-  <app-room-image [src]="current().src" [label]="current().label" />
+  <div
+    class="track"
+    [style.transform]="'translateX(-' + index() * 100 + '%)'"
+  >
+    @for (slide of slides(); track $index) {
+      <div class="slide" [attr.aria-hidden]="$index !== index()">
+        <app-room-image [src]="slide.src" [label]="slide.label" />
+      </div>
+    }
+  </div>
 
   @if (slides().length > 1) {
     <button type="button" class="nav prev" (click)="move(-1)" aria-label="Imagen anterior">‹</button>
