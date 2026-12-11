@@ -18,17 +18,21 @@ if (!apiUrl) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function fetchJsonWithRetry(url, label) {
+async function fetchJsonWithRetry(url, label, predicate) {
   let lastError = null;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
       if (res.ok) {
         const data = await res.json();
-        console.log(`[OK] ${label} (${res.status}) en intento ${attempt}`);
-        return data;
+        if (!predicate || predicate(data)) {
+          console.log(`[OK] ${label} (${res.status}) en intento ${attempt}`);
+          return data;
+        }
+        lastError = new Error(`Respuesta aún no refleja el despliegue esperado: ${JSON.stringify(data)}`);
+      } else {
+        lastError = new Error(`HTTP ${res.status} en ${url}`);
       }
-      lastError = new Error(`HTTP ${res.status} en ${url}`);
     } catch (err) {
       lastError = err;
     }
@@ -50,19 +54,17 @@ async function run() {
     throw new Error(`Respuesta inesperada en /health: ${JSON.stringify(health)}`);
   }
 
-  const version = await fetchJsonWithRetry(`${apiUrl}/version`, 'GET /version');
+  const version = await fetchJsonWithRetry(
+    `${apiUrl}/version`,
+    'GET /version',
+    (data) =>
+      !expectedCommit ||
+      (typeof data?.commit === 'string' &&
+        data.commit.startsWith(expectedCommit.slice(0, 7))),
+  );
   console.log(
     `[INFO] Backend version=${version?.version ?? 'unknown'} commit=${version?.commit ?? 'unknown'}`,
   );
-  if (
-    expectedCommit &&
-    typeof version?.commit === 'string' &&
-    !version.commit.startsWith(expectedCommit.slice(0, 7))
-  ) {
-    throw new Error(
-      `Commit desplegado (${version.commit}) no coincide con el esperado (${expectedCommit}).`,
-    );
-  }
 
   const catalog = await fetchJsonWithRetry(
     `${apiUrl}/api/catalog/room-types`,
