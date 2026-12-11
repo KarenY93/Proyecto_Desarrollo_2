@@ -1,16 +1,18 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { forkJoin } from 'rxjs';
 import { ROLE_LABELS, Role } from '../../core/auth/auth.models';
+import { UsersApiService } from './users-api.service';
 import {
   ALL_ROLES,
   ManagedUser,
-  ROLE_SUFFIX,
+  RoleInvite,
+  STAFF_ROLES,
+  StaffRole,
 } from './users.models';
-import { UsersService } from './users.service';
 
 export type UserRoleFilter = 'TODOS' | Role;
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 @Component({
   selector: 'app-users-page',
@@ -18,27 +20,24 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   templateUrl: './users-page.component.html',
   styleUrl: './users-page.component.css',
 })
-export class UsersPageComponent {
-  private readonly usersService = inject(UsersService);
+export class UsersPageComponent implements OnInit {
+  private readonly api = inject(UsersApiService);
 
   protected readonly roleLabels = ROLE_LABELS;
-  protected readonly roleSuffix = ROLE_SUFFIX;
   protected readonly roles = ALL_ROLES;
-  protected readonly users = this.usersService.users;
+  protected readonly staffRoles = STAFF_ROLES;
 
-  // Filtros
+  protected readonly users = signal<ManagedUser[]>([]);
+  protected readonly invites = signal<RoleInvite[]>([]);
   protected readonly roleFilter = signal<UserRoleFilter>('TODOS');
   protected readonly searchQuery = signal('');
 
-  // Formulario lateral (crear / editar)
-  protected readonly editingId = signal<string | null>(null);
-  protected readonly fullName = signal('');
-  protected readonly username = signal('');
-  protected readonly email = signal('');
-  protected readonly role = signal<Role>('HUESPED');
-  protected readonly active = signal(true);
+  protected readonly inviteRole = signal<StaffRole>('RECEPCIONISTA');
+  protected readonly copiedCode = signal<string | null>(null);
 
-  protected readonly confirmDeleteId = signal<string | null>(null);
+  protected readonly loading = signal(false);
+  protected readonly creatingInvite = signal(false);
+  protected readonly busyUserId = signal<string | null>(null);
   protected readonly error = signal('');
   protected readonly notice = signal('');
 
@@ -46,10 +45,10 @@ export class UsersPageComponent {
     const list = this.users();
     return {
       total: list.length,
-      activos: list.filter((u) => u.active).length,
       huespedes: list.filter((u) => u.role === 'HUESPED').length,
       recepcionistas: list.filter((u) => u.role === 'RECEPCIONISTA').length,
       administradores: list.filter((u) => u.role === 'ADMINISTRADOR').length,
+      invitacionesActivas: this.invites().filter((i) => !i.usedAt).length,
     };
   });
 
@@ -70,113 +69,107 @@ export class UsersPageComponent {
       });
   });
 
+  ngOnInit(): void {
+    this.loadData();
+  }
+
+  protected loadData(): void {
+    this.loading.set(true);
+    this.error.set('');
+    forkJoin({
+      users: this.api.listUsers(),
+      invites: this.api.listInvites(),
+    }).subscribe({
+      next: ({ users, invites }) => {
+        this.users.set(users);
+        this.invites.set(invites);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        this.error.set(
+          this.extractError(
+            err,
+            'No se pudieron cargar los usuarios. Inicia sesión con el backend activo.',
+          ),
+        );
+        this.loading.set(false);
+      },
+    });
+  }
+
   protected setRoleFilter(next: UserRoleFilter): void {
     this.roleFilter.set(next);
   }
 
-  protected startCreate(): void {
+  protected changeRole(user: ManagedUser, nextRole: Role): void {
+    if (nextRole === user.role) {
+      return;
+    }
     this.clearFeedback();
-    this.editingId.set(null);
-    this.fullName.set('');
-    this.username.set('');
-    this.email.set('');
-    this.role.set('HUESPED');
-    this.active.set(true);
+    this.busyUserId.set(user.id);
+    this.api.updateUserRole(user.id, nextRole).subscribe({
+      next: (updated) => {
+        this.users.update((list) =>
+          list.map((u) => (u.id === updated.id ? updated : u)),
+        );
+        this.busyUserId.set(null);
+        this.notice.set(
+          `Rol de ${updated.username} actualizado a ${this.roleLabels[updated.role]}.`,
+        );
+      },
+      error: (err) => {
+        this.busyUserId.set(null);
+        this.error.set(
+          this.extractError(err, 'No se pudo actualizar el rol del usuario.'),
+        );
+      },
+    });
   }
 
-  protected startEdit(user: ManagedUser): void {
+  protected generateInvite(): void {
     this.clearFeedback();
-    this.confirmDeleteId.set(null);
-    this.editingId.set(user.id);
-    this.fullName.set(user.fullName);
-    this.username.set(user.username);
-    this.email.set(user.email);
-    this.role.set(user.role);
-    this.active.set(user.active);
+    this.creatingInvite.set(true);
+    this.api.createInvite(this.inviteRole()).subscribe({
+      next: (invite) => {
+        this.invites.update((list) => [invite, ...list]);
+        this.creatingInvite.set(false);
+        this.notice.set(
+          `Código de invitación generado para ${this.roleLabels[invite.role]}: ${invite.code}`,
+        );
+      },
+      error: (err) => {
+        this.creatingInvite.set(false);
+        this.error.set(
+          this.extractError(err, 'No se pudo generar el código de invitación.'),
+        );
+      },
+    });
   }
 
-  protected saveUser(): void {
-    const fullName = this.fullName().trim();
-    const username = this.username().trim();
-    const email = this.email().trim();
-
-    if (!fullName) {
-      this.error.set('Ingresa el nombre completo del usuario.');
-      return;
-    }
-    if (!username) {
-      this.error.set('Ingresa el nombre de usuario.');
-      return;
-    }
-    if (!EMAIL_REGEX.test(email)) {
-      this.error.set('Ingresa un correo electrónico válido.');
-      return;
-    }
-
-    this.clearFeedback();
+  protected copyCode(code: string): void {
+    this.copiedCode.set(code);
     try {
-      const id = this.editingId();
-      if (id) {
-        const updated = this.usersService.update(id, {
-          fullName,
-          username,
-          email,
-          role: this.role(),
-          active: this.active(),
-        });
-        this.notice.set(`Usuario ${updated.username} actualizado.`);
-      } else {
-        const created = this.usersService.create({
-          fullName,
-          username,
-          email,
-          role: this.role(),
-          active: this.active(),
-        });
-        this.notice.set(`Usuario ${created.username} creado.`);
-      }
-      this.editingId.set(null);
-      this.fullName.set('');
-      this.username.set('');
-      this.email.set('');
-      this.role.set('HUESPED');
-      this.active.set(true);
-    } catch (err) {
-      this.error.set(
-        err instanceof Error ? err.message : 'No se pudo guardar el usuario.',
-      );
+      void navigator.clipboard?.writeText(code);
+    } catch {
+      // Sin permisos de portapapeles igualmente marcamos el código seleccionado.
     }
-  }
-
-  protected toggleStatus(user: ManagedUser): void {
-    this.clearFeedback();
-    const updated = this.usersService.toggleActive(user.id);
-    this.notice.set(
-      `Usuario ${updated.username} marcado como ${updated.active ? 'Activo' : 'Inactivo'}.`,
-    );
-  }
-
-  protected askDelete(user: ManagedUser): void {
-    this.clearFeedback();
-    this.confirmDeleteId.set(user.id);
-  }
-
-  protected cancelDelete(): void {
-    this.confirmDeleteId.set(null);
-  }
-
-  protected confirmDelete(user: ManagedUser): void {
-    this.clearFeedback();
-    this.usersService.remove(user.id);
-    this.confirmDeleteId.set(null);
-    if (this.editingId() === user.id) {
-      this.editingId.set(null);
-    }
-    this.notice.set(`Usuario ${user.username} eliminado.`);
   }
 
   private clearFeedback(): void {
     this.error.set('');
     this.notice.set('');
+  }
+
+  private extractError(err: unknown, fallback: string): string {
+    if (err instanceof HttpErrorResponse) {
+      const msg = (err.error as { message?: string | string[] } | null)?.message;
+      if (Array.isArray(msg) && msg.length > 0) {
+        return msg.join(' ');
+      }
+      if (typeof msg === 'string' && msg.trim()) {
+        return msg;
+      }
+    }
+    return fallback;
   }
 }

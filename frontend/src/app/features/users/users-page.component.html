@@ -3,20 +3,20 @@
     <div>
       <h1>Gestión de usuarios</h1>
       <p class="subtitle">
-        Administra las cuentas por rol del Hotel Bahía (.H huésped, .R recepcionista, .A administrador).
+        Administra los roles del personal y genera códigos de invitación de un solo uso para recepcionistas o administradores.
       </p>
     </div>
-    <button type="button" class="btn-outline" (click)="startCreate()">
-      + Nuevo usuario
+    <button type="button" class="btn-outline" (click)="loadData()" [disabled]="loading()">
+      {{ loading() ? 'Actualizando…' : 'Actualizar' }}
     </button>
   </header>
 
   <section class="kpis" aria-label="Resumen de usuarios">
     <div class="kpi"><span class="kpi-label">Total</span><strong class="kpi-value">{{ counts().total }}</strong></div>
-    <div class="kpi"><span class="kpi-label">Activos</span><strong class="kpi-value">{{ counts().activos }}</strong></div>
     <div class="kpi"><span class="kpi-label">Huéspedes</span><strong class="kpi-value">{{ counts().huespedes }}</strong></div>
     <div class="kpi"><span class="kpi-label">Recepcionistas</span><strong class="kpi-value">{{ counts().recepcionistas }}</strong></div>
     <div class="kpi"><span class="kpi-label">Administradores</span><strong class="kpi-value">{{ counts().administradores }}</strong></div>
+    <div class="kpi"><span class="kpi-label">Invitaciones activas</span><strong class="kpi-value">{{ counts().invitacionesActivas }}</strong></div>
   </section>
 
   @if (notice()) {
@@ -47,7 +47,9 @@
         />
       </div>
 
-      @if (filteredUsers().length === 0) {
+      @if (loading() && users().length === 0) {
+        <p class="empty">Cargando usuarios…</p>
+      } @else if (filteredUsers().length === 0) {
         <p class="empty">No hay usuarios que coincidan con el filtro.</p>
       } @else {
         <div class="table-wrap">
@@ -55,9 +57,8 @@
             <thead>
               <tr>
                 <th>Usuario</th>
-                <th>Rol</th>
-                <th>Estado</th>
-                <th>Acciones</th>
+                <th>Rol actual</th>
+                <th>Cambiar rol</th>
               </tr>
             </thead>
             <tbody>
@@ -69,29 +70,16 @@
                   </td>
                   <td><span class="role-pill">{{ roleLabels[user.role] }}</span></td>
                   <td>
-                    <span class="badge" [class.inactive]="!user.active">
-                      {{ user.active ? 'Activo' : 'Inactivo' }}
-                    </span>
-                  </td>
-                  <td>
-                    <div class="row-actions">
-                      <button type="button" class="btn-outline btn-xs" (click)="startEdit(user)">
-                        Editar
-                      </button>
-                      <button type="button" class="btn-outline btn-xs" (click)="toggleStatus(user)">
-                        {{ user.active ? 'Desactivar' : 'Activar' }}
-                      </button>
-                      <button type="button" class="btn-danger btn-xs" (click)="askDelete(user)">
-                        Eliminar
-                      </button>
-                    </div>
-                    @if (confirmDeleteId() === user.id) {
-                      <div class="confirm">
-                        <span>¿Eliminar {{ user.username }}?</span>
-                        <button type="button" class="btn btn-xs" (click)="confirmDelete(user)">Sí</button>
-                        <button type="button" class="btn-outline btn-xs" (click)="cancelDelete()">No</button>
-                      </div>
-                    }
+                    <select
+                      [attr.aria-label]="'Rol de ' + user.username"
+                      [ngModel]="user.role"
+                      (ngModelChange)="changeRole(user, $event)"
+                      [disabled]="busyUserId() === user.id"
+                    >
+                      @for (r of roles; track r) {
+                        <option [value]="r">{{ roleLabels[r] }}</option>
+                      }
+                    </select>
                   </td>
                 </tr>
               }
@@ -102,73 +90,46 @@
     </div>
 
     <aside class="card form-panel">
-      <h2>{{ editingId() ? 'Editar usuario' : 'Crear usuario' }}</h2>
-      <form class="form" (ngSubmit)="saveUser()">
+      <h2>Invitar personal</h2>
+      <p class="subtitle">
+        Genera un código de un solo uso (válido 24 h). El recepcionista lo ingresa en <strong>Crear cuenta</strong> y elige su propia contraseña.
+      </p>
+
+      <form class="form" (ngSubmit)="generateInvite()">
         <label>
-          Nombre completo
-          <input
-            type="text"
-            name="fullName"
-            placeholder="Ej. Camila Rojas"
-            [ngModel]="fullName()"
-            (ngModelChange)="fullName.set($event)"
-            required
-          />
-        </label>
-        <label>
-          Usuario (se agrega {{ roleSuffix[role()] }} automáticamente)
-          <input
-            type="text"
-            name="username"
-            placeholder="Ej. camila"
-            [ngModel]="username()"
-            (ngModelChange)="username.set($event)"
-            required
-          />
-        </label>
-        <label>
-          Correo electrónico
-          <input
-            type="email"
-            name="email"
-            placeholder="camila@hotelbahia.co"
-            [ngModel]="email()"
-            (ngModelChange)="email.set($event)"
-            required
-          />
-        </label>
-        <label>
-          Rol
-          <select name="role" [ngModel]="role()" (ngModelChange)="role.set($event)">
-            @for (r of roles; track r) {
-              <option [value]="r">{{ roleLabels[r] }} ({{ roleSuffix[r] }})</option>
+          Rol a asignar
+          <select name="inviteRole" [ngModel]="inviteRole()" (ngModelChange)="inviteRole.set($event)">
+            @for (r of staffRoles; track r) {
+              <option [value]="r">{{ roleLabels[r] }}</option>
             }
           </select>
         </label>
-        <label class="checkbox">
-          <input
-            type="checkbox"
-            name="active"
-            [ngModel]="active()"
-            (ngModelChange)="active.set($event)"
-          />
-          <span>Cuenta activa</span>
-        </label>
 
-        <div class="row-actions">
-          <button type="submit" class="btn btn-sm">
-            {{ editingId() ? 'Guardar cambios' : 'Crear usuario' }}
-          </button>
-          @if (editingId()) {
-            <button type="button" class="btn-outline btn-sm" (click)="startCreate()">
-              Cancelar
-            </button>
+        <button type="submit" class="btn btn-sm" [disabled]="creatingInvite()">
+          {{ creatingInvite() ? 'Generando…' : 'Generar código de invitación' }}
+        </button>
+      </form>
+
+      @if (invites().length > 0) {
+        <div class="invites-list">
+          @for (inv of invites(); track inv.code) {
+            <div class="invite-row">
+              <div>
+                <strong>{{ inv.code }}</strong>
+                <div class="sub">
+                  {{ roleLabels[inv.role] }} ·
+                  {{ inv.usedAt ? 'Usado por ' + inv.usedBy : 'Disponible' }}
+                </div>
+              </div>
+              @if (!inv.usedAt) {
+                <button type="button" class="btn-outline btn-xs" (click)="copyCode(inv.code)">
+                  {{ copiedCode() === inv.code ? 'Copiado' : 'Copiar' }}
+                </button>
+              }
+            </div>
           }
         </div>
-      </form>
-      <p class="note">
-        Almacenamiento local activo hasta que el backend exponga los endpoints de usuarios (RF-08).
-      </p>
+      }
     </aside>
   </div>
 </section>

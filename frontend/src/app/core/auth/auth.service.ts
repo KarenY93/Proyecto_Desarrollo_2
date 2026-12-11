@@ -17,6 +17,24 @@ import {
   normalizeRole,
 } from './auth.models';
 
+export interface RegisterPayload {
+  fullName: string;
+  username: string;
+  email: string;
+  password: string;
+  inviteCode?: string;
+}
+
+export interface ForgotPasswordResult {
+  message: string;
+  expiresInMinutes: number;
+  demoResetCode?: string;
+}
+
+export interface ResetPasswordResult {
+  message: string;
+}
+
 /** Activa el login simulado de desarrollo (reemplazable en pruebas). */
 export const MOCK_AUTH = new InjectionToken<boolean>('MOCK_AUTH', {
   providedIn: 'root',
@@ -28,6 +46,12 @@ const MOCK_SUFFIX_ROLES: Record<string, Role> = {
   H: 'HUESPED',
   R: 'RECEPCIONISTA',
   A: 'ADMINISTRADOR',
+};
+
+const MOCK_CLEAN_USERS: Record<string, Role> = {
+  ana: 'HUESPED',
+  rosa: 'RECEPCIONISTA',
+  admin: 'ADMINISTRADOR',
 };
 
 @Injectable({ providedIn: 'root' })
@@ -52,6 +76,37 @@ export class AuthService {
     return request.pipe(map((session) => this.save(session)));
   }
 
+  register(payload: RegisterPayload): Observable<Session> {
+    return this.http
+      .post<LoginResponse>(`${this.config.apiUrl}/api/auth/register`, payload)
+      .pipe(
+        map((res) => this.sessionFromResponse(res, payload.username)),
+        map((session) => this.save(session)),
+      );
+  }
+
+  forgotPassword(identifier: string): Observable<ForgotPasswordResult> {
+    return this.http.post<ForgotPasswordResult>(
+      `${this.config.apiUrl}/api/auth/forgot-password`,
+      { identifier: identifier.trim() },
+    );
+  }
+
+  resetPassword(
+    identifier: string,
+    code: string,
+    newPassword: string,
+  ): Observable<ResetPasswordResult> {
+    return this.http.post<ResetPasswordResult>(
+      `${this.config.apiUrl}/api/auth/reset-password`,
+      {
+        identifier: identifier.trim(),
+        code: code.trim(),
+        newPassword,
+      },
+    );
+  }
+
   logout(): void {
     this.state.set(null);
     try {
@@ -72,40 +127,43 @@ export class AuthService {
         username,
         password,
       })
-      .pipe(
-        map((res) => {
-          const token = res.accessToken ?? res.access_token ?? res.token;
-          if (!token) {
-            throw new Error('La respuesta del servidor no incluye un token.');
-          }
-          const payload = decodeJwtPayload(token);
-          const role = normalizeRole(res.user?.role ?? payload?.role);
-          if (!role) {
-            throw new Error('Tu cuenta no tiene un rol válido.');
-          }
-          return {
-            token,
-            username:
-              res.user?.username ??
-              payload?.username ??
-              payload?.sub ??
-              username,
-            role,
-            mock: false,
-          } satisfies Session;
-        }),
-      );
+      .pipe(map((res) => this.sessionFromResponse(res, username)));
   }
 
-  /** Solo desarrollo: el rol sale del sufijo del usuario (nombre.H, nombre.R, nombre.A). */
+  private sessionFromResponse(res: LoginResponse, fallbackUser: string): Session {
+    const token = res.accessToken ?? res.access_token ?? res.token;
+    if (!token) {
+      throw new Error('La respuesta del servidor no incluye un token.');
+    }
+    const payload = decodeJwtPayload(token);
+    const role = normalizeRole(res.user?.role ?? payload?.role);
+    if (!role) {
+      throw new Error('Tu cuenta no tiene un rol válido.');
+    }
+    return {
+      token,
+      username:
+        res.user?.username ??
+        payload?.username ??
+        payload?.sub ??
+        fallbackUser,
+      role,
+      mock: false,
+    } satisfies Session;
+  }
+
+  /** Solo desarrollo: permite entrar con admin, rosa o ana sin levantar el backend. */
   private mockLogin(username: string): Observable<Session> {
+    const clean = username.toLowerCase();
+    const directRole = MOCK_CLEAN_USERS[clean];
     const suffix = username.split('.').pop()?.toUpperCase() ?? '';
-    const role = username.includes('.') ? MOCK_SUFFIX_ROLES[suffix] : undefined;
+    const suffixRole = username.includes('.') ? MOCK_SUFFIX_ROLES[suffix] : undefined;
+    const role = directRole ?? suffixRole;
     if (!role) {
       return throwError(
         () =>
           new Error(
-            'Usuario no reconocido. Usa nombre.H (huésped), nombre.R (recepcionista) o nombre.A (administrador).',
+            'Usuario demo no reconocido. Usa ana, rosa o admin.',
           ),
       );
     }
