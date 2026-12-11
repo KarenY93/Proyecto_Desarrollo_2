@@ -99,10 +99,16 @@ html {
   scrollbar-color: var(--scroll-thumb) transparent;
 }
 
-/* Barra de desplazamiento personalizada y minimalista (sin ocupar bloque gris) */
+/* Barra de desplazamiento flotante tipo píldora, sin flechas ni pista gris */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 ::-webkit-scrollbar-track {
@@ -110,12 +116,14 @@ html {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--scroll-thumb);
+  background-color: var(--scroll-thumb);
+  border: 2px solid transparent;
+  background-clip: content-box;
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--scroll-thumb-hover);
+  background-color: var(--scroll-thumb-hover);
 }
 
 body {
