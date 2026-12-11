@@ -2,7 +2,7 @@ import { Component, computed, input, signal } from '@angular/core';
 
 /**
  * Imagen de habitación con respaldo: si no hay foto o no carga, muestra un
- * bloque de color con el nombre, para que la interfaz nunca se vea rota.
+ * bloque de color adaptado al tema actual con el nombre, sin verse roto.
  */
 @Component({
   selector: 'app-room-image',
@@ -37,11 +37,12 @@ import { Component, computed, input, signal } from '@angular/core';
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 1rem;
-      background: linear-gradient(135deg, var(--arena), var(--verde-oceano));
-      color: var(--azul-profundo);
+      padding: 1.25rem;
+      background: var(--placeholder-bg);
+      color: var(--placeholder-text);
       text-align: center;
       font: italic 700 1.3rem var(--fuente-titulos);
+      letter-spacing: 0.01em;
     }
   `,
 })

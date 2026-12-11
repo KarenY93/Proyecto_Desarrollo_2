@@ -1,14 +1,57 @@
 <footer class="footer">
-  <span class="info">Información sobre Hotel Bahía</span>
-  <span class="versions" aria-label="Versión en ejecución">
-    Web v{{ versions.web.version }} · {{ short(versions.web.commit) }}
-    <span class="sep">|</span>
-    @if (versions.api(); as api) {
-      API v{{ api.version }} · {{ short(api.commit) }}
-    } @else if (versions.api() === null) {
-      API no disponible
-    } @else {
-      API …
-    }
-  </span>
+  <div class="footer-grid">
+    <div class="col brand-col">
+      <h2 class="brand-title">Hotel Bahía</h2>
+      <p class="brand-desc">
+        Descanso frente al mar con habitaciones confortables, atención cercana y reservas en línea con confirmación inmediata.
+      </p>
+      <p class="hours">Check-in: 15:00 · Check-out: 12:00</p>
+    </div>
+
+    <div class="col">
+      <h3>Enlaces rápidos</h3>
+      <ul>
+        <li><a routerLink="/">Inicio</a></li>
+        <li><a routerLink="/catalog">Catálogo de habitaciones</a></li>
+        <li><a routerLink="/offers">Ofertas y paquetes</a></li>
+        <li><a routerLink="/my-reservations">Mis reservas</a></li>
+        <li><a routerLink="/login">Iniciar sesión</a></li>
+      </ul>
+    </div>
+
+    <div class="col">
+      <h3>Servicios y políticas</h3>
+      <ul>
+        <li>Cancelación sin cargo hasta 48 h antes</li>
+        <li>Dotación diaria y servicio de minibar</li>
+        <li>Facturación de estadía en PDF</li>
+        <li>Recepción disponible 24 horas</li>
+      </ul>
+    </div>
+
+    <div class="col">
+      <h3>Contacto</h3>
+      <ul>
+        <li>Av. Costera #14-20, Bahía</li>
+        <li>reservas&#64;hotelbahia.co</li>
+        <li>+57 (602) 555-0194</li>
+        <li>Universidad del Valle · Sede Tuluá</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span class="copy">© {{ year }} Hotel Bahía · Todos los derechos reservados</span>
+    <span class="versions" aria-label="Versión en ejecución">
+      Web v{{ versions.web.version }} · {{ short(versions.web.commit) }}
+      <span class="sep">|</span>
+      @if (versions.api(); as api) {
+        API v{{ api.version }} · {{ short(api.commit) }}
+      } @else if (versions.api() === null) {
+        API no disponible
+      } @else {
+        API …
+      }
+    </span>
+  </div>
 </footer>
