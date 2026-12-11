@@ -6,6 +6,25 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
+### Añadido
+- Interfaz completa del catálogo con filtros y nuevo inicio con carrusel y habitaciones destacadas (RF-01).
+- Pantalla de nueva reserva con calendarios mensuales, barra de pasos y flujo completo de reserva del huésped con pantalla Mis reservas y cancelación 48 h (RF-02, RF-03).
+- Pantalla de gestión de habitaciones, tipos y estados operativos en `/rooms` (RF-04).
+- Pantalla de inventario, dotación por habitación, consumos de minibar y alertas de stock bajo en `/inventory` (RF-05).
+- Pantalla de recepción con check-in, check-out, cambio de habitación, cuenta de estadía y descarga de PDF en `/reception` (RF-06).
+- Panel administrativo en `/reports` con gráficas de ocupación diaria, ingresos por mes y reservas por estado (RF-07).
+- Pantallas adicionales de Ofertas (`/offers`) y Gestión de usuarios por rol (`/users`).
+- Autenticación JWT por rol en el backend (`/api/auth/login`, `/api/auth/me`, `/api/auth/users`) con `JwtAuthGuard` y `RolesGuard` (RF-08).
+- Registros JSON estructurados en el backend (`JsonLoggerService` y `HttpLoggingInterceptor`).
+- ESLint en el frontend y job paralelo `lint-frontend` en `.github/workflows/ci.yml`.
+- Dockerfiles por etapas con `HEALTHCHECK` para backend y frontend, y `compose.yaml` para levantar PostgreSQL, API y frontend en local.
+
+### Corregido
+- Uso de `APP_CONFIG.apiUrl` en los servicios de disponibilidad y reservas del frontend (eliminando `http://localhost:3000` fijo).
+- Limpieza de import sin usar en `frontend/src/app/app.routes.ts`.
+
 ## [0.1.0] - 2026-12-07
 
 ### Añadido

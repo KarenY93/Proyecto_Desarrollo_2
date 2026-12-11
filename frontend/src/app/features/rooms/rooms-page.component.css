@@ -1,0 +1,45 @@
+.page { max-width: 1180px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+.head, .toolbar, .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap; }
+.head { margin-bottom: 1.1rem; }
+.head h1 { margin: 0 0 0.25rem; }
+.subtitle, .muted { margin: 0; color: var(--text-muted); font-size: 0.92rem; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 0.7rem; margin-bottom: 1rem; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 0.85rem; padding: 0.8rem 0.95rem; display: flex; flex-direction: column; gap: 0.15rem; }
+.kpi-label { font-size: 0.78rem; color: var(--text-muted); }
+.kpi-value { font: 700 1.4rem var(--fuente-titulos); color: var(--heading); }
+.tabs-bar, .filters, .actions, .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tabs-bar { margin-bottom: 1rem; }
+.tab { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 0.45rem 1rem; font: 700 0.88rem var(--fuente-textos); cursor: pointer; }
+.tab.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.toolbar { align-items: center; padding: 0.85rem 1rem; margin-bottom: 1rem; }
+.filters select, .filters input, .form-grid input, .form-grid select, .status-control select { padding: 0.45rem 0.7rem; border: 1px solid var(--border); border-radius: 0.5rem; font: inherit; }
+.banner { padding: 0.75rem 1rem; border-radius: 0.65rem; margin: 0 0 1rem; font-weight: 600; }
+.banner.ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+.banner.bad { background: var(--bad-bg); color: var(--bad-text); border: 1px solid var(--bad-border); }
+.form-card { margin-bottom: 1rem; }
+.form-card h2 { margin: 0 0 0.9rem; font-size: 1.15rem; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; margin-bottom: 1rem; }
+.form-grid label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; font-weight: 600; }
+.form-grid .full { grid-column: 1 / -1; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.95rem; }
+.item-card { padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.65rem; }
+.item-head { flex-wrap: nowrap; }
+.item-head h2 { margin: 0.1rem 0; font-size: 1.12rem; }
+.eyebrow { font-size: 0.75rem; font-weight: 700; color: var(--primary); }
+.price { font: 700 1rem var(--fuente-titulos); color: var(--heading); white-space: nowrap; }
+.meta-line { margin: 0; font-size: 0.88rem; font-weight: 600; }
+.maint-note { margin: 0; font-size: 0.82rem; color: var(--bad-text); background: var(--bad-bg); padding: 0.3rem 0.6rem; border-radius: 0.45rem; }
+.badge { padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
+.badge[data-status='DISPONIBLE'] { background: var(--ok-bg); color: var(--ok-text); }
+.badge[data-status='OCUPADA'] { background: var(--info-bg); color: var(--info-text); }
+.badge[data-status='EN_LIMPIEZA'] { background: var(--warn-bg); color: var(--warn-text); }
+.badge[data-status='EN_MANTENIMIENTO'] { background: var(--bad-bg); color: var(--bad-text); }
+.status-control { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.78rem; color: var(--text-muted); }
+.chip { font-size: 0.78rem; padding: 0.2rem 0.55rem; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); }
+.btn-outline, .btn-danger-outline { display: inline-flex; align-items: center; justify-content: center; padding: 0.5rem 1rem; border-radius: 999px; background: var(--surface); font: 700 0.88rem var(--fuente-textos); cursor: pointer; }
+.btn-outline { border: 1px solid var(--border); color: var(--text); }
+.btn-danger-outline { border: 1px solid var(--bad-border); color: var(--bad-text); }
+.btn-sm { padding: 0.42rem 0.9rem; font-size: 0.84rem; }
+.confirm-box { padding: 0.7rem 0.85rem; border-radius: 0.65rem; background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+.confirm-box p { margin: 0 0 0.5rem; font-size: 0.88rem; }
+.empty { text-align: center; color: var(--text-muted); }

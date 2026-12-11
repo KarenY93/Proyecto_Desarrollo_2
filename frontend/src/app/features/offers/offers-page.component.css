@@ -1,0 +1,25 @@
+.page { max-width: 1180px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+.hero { display: flex; justify-content: space-between; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 1.25rem; background: linear-gradient(135deg, var(--surface) 0%, var(--surface-alt) 100%); }
+.hero h1 { margin: 0.25rem 0 0.4rem; }
+.eyebrow { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; color: var(--primary); text-transform: uppercase; }
+.subtitle, .validity, .per-night { margin: 0; color: var(--text-muted); font-size: 0.92rem; }
+.tabs, .actions, .code-row, .rates { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.tabs { margin-bottom: 1.1rem; }
+.tab { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 0.45rem 1rem; font: 700 0.88rem var(--fuente-textos); cursor: pointer; }
+.tab.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1rem; }
+.offer-card { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem; }
+.offer-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+.offer-head h2 { margin: 0.2rem 0 0; font-size: 1.2rem; }
+.cat { font-size: 0.76rem; font-weight: 700; color: var(--primary); }
+.discount { padding: 0.25rem 0.7rem; border-radius: 999px; background: var(--accent); color: #1a140a; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.pricing { padding: 0.75rem 0.9rem; border-radius: 0.75rem; background: var(--bg); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.3rem; }
+.room-tag { font-size: 0.82rem; font-weight: 700; color: var(--heading); }
+.old-rate { text-decoration: line-through; color: var(--text-muted); font-size: 0.9rem; }
+.new-rate { font: 700 1.35rem var(--fuente-titulos); color: var(--primary); }
+.perks { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; }
+.validity { font-size: 0.82rem; }
+.code-row { justify-content: space-between; padding: 0.55rem 0.75rem; border-radius: 0.6rem; background: var(--bg); border: 1px dashed var(--border); }
+.code-pill { font-size: 0.86rem; }
+.btn-outline { display: inline-flex; align-items: center; justify-content: center; padding: 0.5rem 1rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font: 700 0.88rem var(--fuente-textos); text-decoration: none; cursor: pointer; }
+.btn-sm { padding: 0.45rem 0.95rem; font-size: 0.85rem; }
