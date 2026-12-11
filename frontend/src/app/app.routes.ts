@@ -13,14 +13,9 @@ import { ReceptionPageComponent } from './features/reception/reception-page.comp
 import { ReservationsPageComponent } from './features/reservations/reservations-page.component';
 import { UsersPageComponent } from './features/users/users-page.component';
 import { RoomsPageComponent } from './features/rooms/rooms-page.component';
-import { ComingSoonPageComponent } from './features/shared/coming-soon-page.component';
 
 const staff = ['RECEPCIONISTA', 'ADMINISTRADOR'] as const;
 
-/**
- * Las rutas con ComingSoonPageComponent son marcadores: cada PR de
- * funcionalidad reemplaza el componente por su pantalla real.
- */
 export const routes: Routes = [
   { path: '', component: HomePageComponent, title: 'Hotel Bahía' },
   { path: 'login', component: LoginPageComponent, title: 'Iniciar sesión · Hotel Bahía' },

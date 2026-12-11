@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { APP_CONFIG } from '../../core/app-config';
 
 export type ReservationStatus =
   | 'PENDIENTE'
@@ -65,7 +66,7 @@ export interface CancelReservationResult {
 @Injectable({ providedIn: 'root' })
 export class ReservationsApiService {
   private readonly http = inject(HttpClient);
-  private readonly apiBase = 'http://localhost:3000/api/reservations';
+  private readonly apiBase = `${inject(APP_CONFIG).apiUrl}/api/reservations`;
 
   list(filters?: {
     status?: ReservationStatus | '';
