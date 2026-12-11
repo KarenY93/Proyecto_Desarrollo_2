@@ -1,0 +1,172 @@
+name: Deploy to Cloud
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  publish-backend:
+    name: Build & Push Backend Image (GHCR)
+    runs-on: ubuntu-latest
+    outputs:
+      image_ref: ${{ steps.meta.outputs.image_ref }}
+      image_tag: ${{ steps.meta.outputs.sha_tag }}
+      app_version: ${{ steps.meta.outputs.app_version }}
+      short_sha: ${{ steps.meta.outputs.short_sha }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Compute immutable image tags (never latest)
+        id: meta
+        run: |
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          REPO_LOWER=$(echo "${{ github.event.repository.name }}" | tr '[:upper:]' '[:lower:]')
+          SHORT_SHA="${GITHUB_SHA::7}"
+          APP_VERSION=$(node -p "require('./backend/package.json').version")
+          IMAGE_NAME="ghcr.io/${OWNER_LOWER}/${REPO_LOWER}-backend"
+          SHA_TAG="sha-${SHORT_SHA}"
+          VER_TAG="v${APP_VERSION}-${SHORT_SHA}"
+          echo "image_name=${IMAGE_NAME}" >> "$GITHUB_OUTPUT"
+          echo "sha_tag=${SHA_TAG}" >> "$GITHUB_OUTPUT"
+          echo "ver_tag=${VER_TAG}" >> "$GITHUB_OUTPUT"
+          echo "image_ref=${IMAGE_NAME}:${SHA_TAG}" >> "$GITHUB_OUTPUT"
+          echo "app_version=${APP_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.sha_tag }}
+            ${{ steps.meta.outputs.image_name }}:${{ steps.meta.outputs.ver_tag }}
+          build-args: |
+            APP_VERSION=${{ steps.meta.outputs.app_version }}
+            GIT_COMMIT=${{ steps.meta.outputs.short_sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy-backend:
+    name: Deploy Backend to Render
+    runs-on: ubuntu-latest
+    needs: publish-backend
+    steps:
+      - name: Trigger Render deployment
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          IMAGE_REF: ${{ needs.publish-backend.outputs.image_ref }}
+        run: |
+          if [ -n "$RENDER_API_KEY" ] && [ -n "$RENDER_SERVICE_ID" ]; then
+            echo "Actualizando imagen en Render a ${IMAGE_REF}..."
+            curl --fail-with-body -sS -X PATCH \
+              "https://api.render.com/v1/services/${RENDER_SERVICE_ID}" \
+              -H "Authorization: Bearer ${RENDER_API_KEY}" \
+              -H "Content-Type: application/json" \
+              -d "{\"imagePath\":\"${IMAGE_REF}\"}"
+            echo ""
+            echo "Disparando despliegue en Render..."
+            curl --fail-with-body -sS -X POST \
+              "https://api.render.com/v1/services/${RENDER_SERVICE_ID}/deploys" \
+              -H "Authorization: Bearer ${RENDER_API_KEY}" \
+              -H "Content-Type: application/json" \
+              -d '{"clearCache":"do_not_clear"}'
+          elif [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "Disparando Render Deploy Hook para ${IMAGE_REF}..."
+            curl --fail-with-body -sS -X POST "$RENDER_DEPLOY_HOOK_URL"
+          else
+            echo "::error::Configura RENDER_API_KEY + RENDER_SERVICE_ID o RENDER_DEPLOY_HOOK_URL en GitHub Secrets."
+            exit 1
+          fi
+
+  deploy-frontend:
+    name: Build & Deploy Frontend (GitHub Pages)
+    runs-on: ubuntu-latest
+    needs: publish-backend
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build Angular production bundle
+        working-directory: frontend
+        env:
+          PUBLIC_API_URL: ${{ secrets.PUBLIC_API_URL }}
+          APP_VERSION: ${{ needs.publish-backend.outputs.app_version }}
+          SHORT_SHA: ${{ needs.publish-backend.outputs.short_sha }}
+        run: |
+          npm run build -- --base-href "/${{ github.event.repository.name }}/"
+          API_URL="${PUBLIC_API_URL:-http://localhost:3000}"
+          printf '{"apiUrl":"%s","version":"%s","commit":"%s"}\n' "$API_URL" "$APP_VERSION" "$SHORT_SHA" \
+            > dist/frontend/browser/config.json
+          cp dist/frontend/browser/index.html dist/frontend/browser/404.html
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist/frontend/browser
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  smoke-test:
+    name: Public Smoke Test
+    runs-on: ubuntu-latest
+    needs: [ deploy-backend, deploy-frontend, publish-backend ]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run smoke test against public URL
+        env:
+          PUBLIC_API_URL: ${{ secrets.PUBLIC_API_URL }}
+          PUBLIC_FRONTEND_URL: ${{ needs.deploy-frontend.outputs.page_url }}
+          EXPECTED_COMMIT: ${{ needs.publish-backend.outputs.short_sha }}
+        run: node scripts/smoke-test.mjs
