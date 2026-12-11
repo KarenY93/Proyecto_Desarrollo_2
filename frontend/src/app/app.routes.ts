@@ -11,6 +11,7 @@ import { OffersPageComponent } from './features/offers/offers-page.component';
 import { ReportsPageComponent } from './features/reports/reports-page.component';
 import { ReceptionPageComponent } from './features/reception/reception-page.component';
 import { ReservationsPageComponent } from './features/reservations/reservations-page.component';
+import { UsersPageComponent } from './features/users/users-page.component';
 import { RoomsPageComponent } from './features/rooms/rooms-page.component';
 import { ComingSoonPageComponent } from './features/shared/coming-soon-page.component';
 
@@ -83,9 +84,9 @@ export const routes: Routes = [
   },
   {
     path: 'users',
-    component: ComingSoonPageComponent,
+    component: UsersPageComponent,
     canActivate: [roleGuard('ADMINISTRADOR')],
-    data: { title: 'Usuarios' },
+    title: 'Usuarios · Hotel Bahía',
   },
 
   { path: '**', redirectTo: '' },
