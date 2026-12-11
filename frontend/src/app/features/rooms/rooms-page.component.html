@@ -1,0 +1,405 @@
+<section class="page">
+  <header class="head">
+    <div>
+      <h1>Habitaciones</h1>
+      <p class="subtitle">
+        Administra tipos de habitación, habitaciones y su estado operativo. En mantenimiento no se puede reservar.
+      </p>
+    </div>
+    <button type="button" class="btn-outline" (click)="loadData()" [disabled]="loading()">
+      {{ loading() ? 'Actualizando…' : 'Actualizar' }}
+    </button>
+  </header>
+
+  <section class="kpis" aria-label="Resumen de habitaciones">
+    <div class="kpi">
+      <span class="kpi-label">Total</span>
+      <strong class="kpi-value">{{ kpis().total }}</strong>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Disponibles</span>
+      <strong class="kpi-value">{{ kpis().disponibles }}</strong>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Ocupadas</span>
+      <strong class="kpi-value">{{ kpis().ocupadas }}</strong>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">En limpieza</span>
+      <strong class="kpi-value">{{ kpis().enLimpieza }}</strong>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">En mantenimiento</span>
+      <strong class="kpi-value">{{ kpis().enMantenimiento }}</strong>
+    </div>
+  </section>
+
+  <div class="tabs-bar" role="tablist" aria-label="Secciones de inventario">
+    <button
+      type="button"
+      class="tab"
+      [class.active]="section() === 'ROOMS'"
+      (click)="setSection('ROOMS')"
+    >
+      Habitaciones ({{ rooms().length }})
+    </button>
+    <button
+      type="button"
+      class="tab"
+      [class.active]="section() === 'TYPES'"
+      (click)="setSection('TYPES')"
+    >
+      Tipos de habitación ({{ roomTypes().length }})
+    </button>
+  </div>
+
+  @if (notice()) {
+    <p class="banner ok" role="status">{{ notice() }}</p>
+  }
+  @if (error()) {
+    <p class="banner bad" role="alert">{{ error() }}</p>
+  }
+
+  @if (section() === 'ROOMS') {
+    <div class="toolbar card">
+      <div class="filters">
+        <select
+          aria-label="Filtrar por estado"
+          [ngModel]="statusFilter()"
+          (ngModelChange)="statusFilter.set($event)"
+        >
+          <option value="">Todos los estados</option>
+          @for (st of statuses; track st) {
+            <option [value]="st">{{ statusLabels[st] }}</option>
+          }
+        </select>
+
+        <select
+          aria-label="Filtrar por tipo"
+          [ngModel]="typeFilter()"
+          (ngModelChange)="typeFilter.set($event)"
+        >
+          <option value="">Todos los tipos</option>
+          @for (t of roomTypes(); track t.id) {
+            <option [value]="t.id">{{ t.name }}</option>
+          }
+        </select>
+
+        <input
+          type="search"
+          placeholder="Buscar número, piso o tipo…"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+        />
+      </div>
+
+      <button type="button" class="btn btn-sm" (click)="openCreateRoom()">
+        + Nueva habitación
+      </button>
+    </div>
+
+    @if (roomFormOpen()) {
+      <form class="form-card card" (ngSubmit)="saveRoom()">
+        <h2>{{ editingRoomId() ? 'Editar habitación' : 'Nueva habitación' }}</h2>
+        <div class="form-grid">
+          <label>
+            Número
+            <input
+              type="text"
+              name="roomNumber"
+              placeholder="Ej. 306"
+              [ngModel]="roomNumber()"
+              (ngModelChange)="roomNumber.set($event)"
+              required
+            />
+          </label>
+          <label>
+            Piso
+            <input
+              type="number"
+              name="roomFloor"
+              min="0"
+              [ngModel]="roomFloor()"
+              (ngModelChange)="roomFloor.set(+$event)"
+              required
+            />
+          </label>
+          <label>
+            Tipo de habitación
+            <select
+              name="roomTypeId"
+              [ngModel]="roomTypeId()"
+              (ngModelChange)="roomTypeId.set($event)"
+              required
+            >
+              @for (t of roomTypes(); track t.id) {
+                <option [value]="t.id">{{ t.name }} (cap. {{ t.capacity }})</option>
+              }
+            </select>
+          </label>
+          <label>
+            Estado operativo
+            <select
+              name="roomStatus"
+              [ngModel]="roomStatus()"
+              (ngModelChange)="roomStatus.set($event)"
+            >
+              @for (st of statuses; track st) {
+                <option [value]="st">{{ statusLabels[st] }}</option>
+              }
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-sm" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn-outline btn-sm" (click)="closeRoomForm()">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (loading() && rooms().length === 0) {
+      <p class="empty card">Cargando habitaciones…</p>
+    } @else if (filteredRooms().length === 0) {
+      <p class="empty card">No hay habitaciones que coincidan con el filtro.</p>
+    } @else {
+      <div class="grid">
+        @for (room of filteredRooms(); track room.id) {
+          <article class="item-card card">
+            <header class="item-head">
+              <div>
+                <span class="eyebrow">Piso {{ room.floor }}</span>
+                <h2>Hab. {{ room.number }}</h2>
+                <p class="muted">{{ typeNameFor(room.roomTypeId) }}</p>
+              </div>
+              <span class="badge" [attr.data-status]="room.status">
+                {{ statusLabels[room.status] }}
+              </span>
+            </header>
+
+            @if (typeInfoFor(room.roomTypeId); as info) {
+              <p class="meta-line">
+                Capacidad: {{ info.capacity }} · {{ cop(info.baseRate) }} / noche
+              </p>
+            }
+
+            @if (room.status === 'EN_MANTENIMIENTO') {
+              <p class="maint-note">Bloqueada para nuevas reservas.</p>
+            }
+
+            <label class="status-control">
+              <span>Cambiar estado</span>
+              <select
+                [attr.aria-label]="'Estado de habitación ' + room.number"
+                [ngModel]="room.status"
+                (ngModelChange)="onQuickStatusChange(room, $event)"
+                [disabled]="busyRoomId() === room.id"
+              >
+                @for (st of statuses; track st) {
+                  <option [value]="st">{{ statusLabels[st] }}</option>
+                }
+              </select>
+            </label>
+
+            <div class="actions">
+              <button
+                type="button"
+                class="btn-outline btn-sm"
+                (click)="openEditRoom(room)"
+                [disabled]="busyRoomId() === room.id"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                class="btn-danger-outline btn-sm"
+                (click)="askDeleteRoom(room)"
+                [disabled]="busyRoomId() === room.id"
+              >
+                Eliminar
+              </button>
+            </div>
+
+            @if (confirmDeleteRoomId() === room.id) {
+              <div class="confirm-box">
+                <p>¿Eliminar la habitación <strong>{{ room.number }}</strong>?</p>
+                <div class="actions">
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    (click)="confirmDeleteRoom(room)"
+                    [disabled]="busyRoomId() === room.id"
+                  >
+                    Confirmar
+                  </button>
+                  <button type="button" class="btn-outline btn-sm" (click)="cancelDeleteRoom()">
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            }
+          </article>
+        }
+      </div>
+    }
+  } @else {
+    <div class="toolbar card">
+      <p class="muted">Define categorías, tarifas base, capacidad y amenidades del hotel.</p>
+      <button type="button" class="btn btn-sm" (click)="openCreateType()">
+        + Nuevo tipo
+      </button>
+    </div>
+
+    @if (typeFormOpen()) {
+      <form class="form-card card" (ngSubmit)="saveRoomType()">
+        <h2>{{ editingTypeId() ? 'Editar tipo de habitación' : 'Nuevo tipo de habitación' }}</h2>
+        <div class="form-grid">
+          <label>
+            Nombre
+            <input
+              type="text"
+              name="typeName"
+              placeholder="Ej. Familiar"
+              [ngModel]="typeName()"
+              (ngModelChange)="typeName.set($event)"
+              required
+            />
+          </label>
+          <label>
+            Capacidad (huéspedes)
+            <input
+              type="number"
+              name="typeCapacity"
+              min="1"
+              [ngModel]="typeCapacity()"
+              (ngModelChange)="typeCapacity.set(+$event)"
+              required
+            />
+          </label>
+          <label>
+            Tarifa base (COP / noche)
+            <input
+              type="number"
+              name="typeBaseRate"
+              min="1"
+              step="1000"
+              [ngModel]="typeBaseRate()"
+              (ngModelChange)="typeBaseRate.set(+$event)"
+              required
+            />
+          </label>
+          <label class="full">
+            Descripción
+            <input
+              type="text"
+              name="typeDescription"
+              placeholder="Descripción breve del tipo de habitación"
+              [ngModel]="typeDescription()"
+              (ngModelChange)="typeDescription.set($event)"
+              required
+            />
+          </label>
+          <label class="full">
+            Amenidades (separadas por coma)
+            <input
+              type="text"
+              name="typeAmenities"
+              placeholder="WiFi, Aire acondicionado, Minibar"
+              [ngModel]="typeAmenities()"
+              (ngModelChange)="typeAmenities.set($event)"
+              required
+            />
+          </label>
+          <label class="full">
+            URLs de imágenes (opcional, separadas por coma)
+            <input
+              type="text"
+              name="typeImageUrls"
+              placeholder="/images/rooms/familiar-1.jpg"
+              [ngModel]="typeImageUrls()"
+              (ngModelChange)="typeImageUrls.set($event)"
+            />
+          </label>
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn btn-sm" [disabled]="saving()">
+            {{ saving() ? 'Guardando…' : 'Guardar' }}
+          </button>
+          <button type="button" class="btn-outline btn-sm" (click)="closeTypeForm()">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (roomTypes().length === 0) {
+      <p class="empty card">No hay tipos de habitación registrados.</p>
+    } @else {
+      <div class="grid">
+        @for (type of roomTypes(); track type.id) {
+          <article class="item-card card">
+            <header class="item-head">
+              <div>
+                <h2>{{ type.name }}</h2>
+                <p class="muted">{{ type.description }}</p>
+              </div>
+              <span class="price">{{ cop(type.baseRate) }}</span>
+            </header>
+
+            <p class="meta-line">
+              Capacidad: {{ type.capacity }} huésped(es) ·
+              {{ roomCountFor(type.id) }} habitación(es)
+            </p>
+
+            <div class="chips">
+              @for (a of type.amenities; track a) {
+                <span class="chip">{{ a }}</span>
+              }
+            </div>
+
+            <div class="actions">
+              <button
+                type="button"
+                class="btn-outline btn-sm"
+                (click)="openEditType(type)"
+                [disabled]="busyTypeId() === type.id"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                class="btn-danger-outline btn-sm"
+                (click)="askDeleteType(type)"
+                [disabled]="busyTypeId() === type.id"
+              >
+                Eliminar
+              </button>
+            </div>
+
+            @if (confirmDeleteTypeId() === type.id) {
+              <div class="confirm-box">
+                <p>¿Eliminar el tipo <strong>{{ type.name }}</strong>?</p>
+                <div class="actions">
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    (click)="confirmDeleteType(type)"
+                    [disabled]="busyTypeId() === type.id"
+                  >
+                    Confirmar
+                  </button>
+                  <button type="button" class="btn-outline btn-sm" (click)="cancelDeleteType()">
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            }
+          </article>
+        }
+      </div>
+    }
+  }
+</section>
