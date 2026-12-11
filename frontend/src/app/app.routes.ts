@@ -4,24 +4,25 @@ import { BookingPageComponent } from './features/booking/booking-page.component'
 import { CatalogPageComponent } from './features/catalog/catalog-page.component';
 import { AvailabilityPageComponent } from './features/availability/availability-page.component';
 import { HomePageComponent } from './features/home/home-page.component';
+import { InventoryPageComponent } from './features/inventory/inventory-page.component';
 import { LoginPageComponent } from './features/auth/login-page.component';
 import { MyReservationsPageComponent } from './features/my-reservations/my-reservations-page.component';
+import { OffersPageComponent } from './features/offers/offers-page.component';
+import { ReportsPageComponent } from './features/reports/reports-page.component';
+import { ReceptionPageComponent } from './features/reception/reception-page.component';
 import { ReservationsPageComponent } from './features/reservations/reservations-page.component';
-import { ComingSoonPageComponent } from './features/shared/coming-soon-page.component';
+import { UsersPageComponent } from './features/users/users-page.component';
+import { RoomsPageComponent } from './features/rooms/rooms-page.component';
 
 const staff = ['RECEPCIONISTA', 'ADMINISTRADOR'] as const;
 
-/**
- * Las rutas con ComingSoonPageComponent son marcadores: cada PR de
- * funcionalidad reemplaza el componente por su pantalla real.
- */
 export const routes: Routes = [
   { path: '', component: HomePageComponent, title: 'Hotel Bahía' },
   { path: 'login', component: LoginPageComponent, title: 'Iniciar sesión · Hotel Bahía' },
 
   // Público
   { path: 'catalog', component: CatalogPageComponent, title: 'Catálogo · Hotel Bahía' },
-  { path: 'offers', component: ComingSoonPageComponent, data: { title: 'Ofertas' } },
+  { path: 'offers', component: OffersPageComponent, title: 'Ofertas · Hotel Bahía' },
 
   // Huésped
   {
@@ -52,35 +53,35 @@ export const routes: Routes = [
   },
   {
     path: 'reception',
-    component: ComingSoonPageComponent,
+    component: ReceptionPageComponent,
     canActivate: [roleGuard('RECEPCIONISTA')],
-    data: { title: 'Recepción', rf: 'RF-06' },
+    title: 'Recepción · Hotel Bahía',
   },
   {
     path: 'rooms',
-    component: ComingSoonPageComponent,
+    component: RoomsPageComponent,
     canActivate: [roleGuard(...staff)],
-    data: { title: 'Habitaciones', rf: 'RF-04' },
+    title: 'Habitaciones · Hotel Bahía',
   },
   {
     path: 'inventory',
-    component: ComingSoonPageComponent,
+    component: InventoryPageComponent,
     canActivate: [roleGuard(...staff)],
-    data: { title: 'Inventario y dotación', rf: 'RF-05' },
+    title: 'Inventario y dotación · Hotel Bahía',
   },
 
   // Solo administración
   {
     path: 'reports',
-    component: ComingSoonPageComponent,
+    component: ReportsPageComponent,
     canActivate: [roleGuard('ADMINISTRADOR')],
-    data: { title: 'Reportes', rf: 'RF-07' },
+    title: 'Reportes · Hotel Bahía',
   },
   {
     path: 'users',
-    component: ComingSoonPageComponent,
+    component: UsersPageComponent,
     canActivate: [roleGuard('ADMINISTRADOR')],
-    data: { title: 'Usuarios' },
+    title: 'Usuarios · Hotel Bahía',
   },
 
   { path: '**', redirectTo: '' },

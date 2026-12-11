@@ -1,0 +1,95 @@
+<section class="page">
+  <header class="hero card">
+    <div>
+      <span class="eyebrow">Promociones exclusivas · Hotel Bahía</span>
+      <h1>Ofertas y paquetes especiales</h1>
+      <p class="subtitle">
+        Aprovecha nuestras tarifas preferenciales por temporada, escapadas y estadías prolongadas.
+        Todas las reservas cuentan con cancelación sin cargo hasta 48 h antes del check-in.
+      </p>
+    </div>
+    <a routerLink="/catalog" class="btn">Explorar catálogo</a>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Filtrar ofertas por categoría">
+    <button
+      type="button"
+      class="tab"
+      [class.active]="filter() === 'TODAS'"
+      (click)="setFilter('TODAS')"
+    >
+      Todas
+    </button>
+    @for (cat of categories; track cat) {
+      <button
+        type="button"
+        class="tab"
+        [class.active]="filter() === cat"
+        (click)="setFilter(cat)"
+      >
+        {{ categoryLabels[cat] }}
+      </button>
+    }
+  </div>
+
+  <div class="grid">
+    @for (offer of visibleOffers(); track offer.id) {
+      <article class="offer-card card">
+        <header class="offer-head">
+          <div>
+            <span class="cat">{{ categoryLabels[offer.category] }}</span>
+            <h2>{{ offer.title }}</h2>
+          </div>
+          <span class="discount">{{ offer.badge }}</span>
+        </header>
+
+        <p class="subtitle">{{ offer.subtitle }}</p>
+
+        <div class="pricing">
+          <span class="room-tag">{{ roomTypeName(offer) }} · mín. {{ offer.minNights }} noche(s)</span>
+          <div class="rates">
+            <span class="old-rate">{{ cop(originalRate(offer)) }}</span>
+            <strong class="new-rate">{{ cop(promoRate(offer)) }}</strong>
+            <span class="per-night">/ noche</span>
+          </div>
+        </div>
+
+        <ul class="perks">
+          @for (perk of offer.perks; track perk) {
+            <li>{{ perk }}</li>
+          }
+        </ul>
+
+        <p class="validity">{{ offer.validUntil }}</p>
+
+        <div class="code-row">
+          <span class="code-pill">Código: <strong>{{ offer.promoCode }}</strong></span>
+          <button
+            type="button"
+            class="btn-outline btn-sm"
+            (click)="copyPromoCode(offer.promoCode)"
+          >
+            {{ copiedCode() === offer.promoCode ? 'Copiado' : 'Copiar código' }}
+          </button>
+        </div>
+
+        <div class="actions">
+          <a
+            routerLink="/booking"
+            [queryParams]="{ roomTypeId: offer.roomTypeId }"
+            class="btn btn-sm"
+          >
+            Reservar oferta
+          </a>
+          <a
+            routerLink="/catalog"
+            [queryParams]="{ type: offer.roomTypeId }"
+            class="btn-outline btn-sm"
+          >
+            Ver habitación
+          </a>
+        </div>
+      </article>
+    }
+  </div>
+</section>

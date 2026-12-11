@@ -1,0 +1,174 @@
+<section class="page">
+  <header class="head">
+    <div>
+      <h1>Gestión de usuarios</h1>
+      <p class="subtitle">
+        Administra las cuentas por rol del Hotel Bahía (.H huésped, .R recepcionista, .A administrador).
+      </p>
+    </div>
+    <button type="button" class="btn-outline" (click)="startCreate()">
+      + Nuevo usuario
+    </button>
+  </header>
+
+  <section class="kpis" aria-label="Resumen de usuarios">
+    <div class="kpi"><span class="kpi-label">Total</span><strong class="kpi-value">{{ counts().total }}</strong></div>
+    <div class="kpi"><span class="kpi-label">Activos</span><strong class="kpi-value">{{ counts().activos }}</strong></div>
+    <div class="kpi"><span class="kpi-label">Huéspedes</span><strong class="kpi-value">{{ counts().huespedes }}</strong></div>
+    <div class="kpi"><span class="kpi-label">Recepcionistas</span><strong class="kpi-value">{{ counts().recepcionistas }}</strong></div>
+    <div class="kpi"><span class="kpi-label">Administradores</span><strong class="kpi-value">{{ counts().administradores }}</strong></div>
+  </section>
+
+  @if (notice()) {
+    <p class="banner ok" role="status">{{ notice() }}</p>
+  }
+  @if (error()) {
+    <p class="banner bad" role="alert">{{ error() }}</p>
+  }
+
+  <div class="layout">
+    <div class="card table-panel">
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Filtrar por rol">
+          <button type="button" class="tab" [class.active]="roleFilter() === 'TODOS'" (click)="setRoleFilter('TODOS')">
+            Todos
+          </button>
+          @for (r of roles; track r) {
+            <button type="button" class="tab" [class.active]="roleFilter() === r" (click)="setRoleFilter(r)">
+              {{ roleLabels[r] }}
+            </button>
+          }
+        </div>
+        <input
+          type="search"
+          placeholder="Buscar nombre, usuario o correo…"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+        />
+      </div>
+
+      @if (filteredUsers().length === 0) {
+        <p class="empty">No hay usuarios que coincidan con el filtro.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of filteredUsers(); track user.id) {
+                <tr>
+                  <td>
+                    <strong>{{ user.fullName }}</strong>
+                    <div class="sub">{{ user.username }} · {{ user.email }}</div>
+                  </td>
+                  <td><span class="role-pill">{{ roleLabels[user.role] }}</span></td>
+                  <td>
+                    <span class="badge" [class.inactive]="!user.active">
+                      {{ user.active ? 'Activo' : 'Inactivo' }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="row-actions">
+                      <button type="button" class="btn-outline btn-xs" (click)="startEdit(user)">
+                        Editar
+                      </button>
+                      <button type="button" class="btn-outline btn-xs" (click)="toggleStatus(user)">
+                        {{ user.active ? 'Desactivar' : 'Activar' }}
+                      </button>
+                      <button type="button" class="btn-danger btn-xs" (click)="askDelete(user)">
+                        Eliminar
+                      </button>
+                    </div>
+                    @if (confirmDeleteId() === user.id) {
+                      <div class="confirm">
+                        <span>¿Eliminar {{ user.username }}?</span>
+                        <button type="button" class="btn btn-xs" (click)="confirmDelete(user)">Sí</button>
+                        <button type="button" class="btn-outline btn-xs" (click)="cancelDelete()">No</button>
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+
+    <aside class="card form-panel">
+      <h2>{{ editingId() ? 'Editar usuario' : 'Crear usuario' }}</h2>
+      <form class="form" (ngSubmit)="saveUser()">
+        <label>
+          Nombre completo
+          <input
+            type="text"
+            name="fullName"
+            placeholder="Ej. Camila Rojas"
+            [ngModel]="fullName()"
+            (ngModelChange)="fullName.set($event)"
+            required
+          />
+        </label>
+        <label>
+          Usuario (se agrega {{ roleSuffix[role()] }} automáticamente)
+          <input
+            type="text"
+            name="username"
+            placeholder="Ej. camila"
+            [ngModel]="username()"
+            (ngModelChange)="username.set($event)"
+            required
+          />
+        </label>
+        <label>
+          Correo electrónico
+          <input
+            type="email"
+            name="email"
+            placeholder="camila@hotelbahia.co"
+            [ngModel]="email()"
+            (ngModelChange)="email.set($event)"
+            required
+          />
+        </label>
+        <label>
+          Rol
+          <select name="role" [ngModel]="role()" (ngModelChange)="role.set($event)">
+            @for (r of roles; track r) {
+              <option [value]="r">{{ roleLabels[r] }} ({{ roleSuffix[r] }})</option>
+            }
+          </select>
+        </label>
+        <label class="checkbox">
+          <input
+            type="checkbox"
+            name="active"
+            [ngModel]="active()"
+            (ngModelChange)="active.set($event)"
+          />
+          <span>Cuenta activa</span>
+        </label>
+
+        <div class="row-actions">
+          <button type="submit" class="btn btn-sm">
+            {{ editingId() ? 'Guardar cambios' : 'Crear usuario' }}
+          </button>
+          @if (editingId()) {
+            <button type="button" class="btn-outline btn-sm" (click)="startCreate()">
+              Cancelar
+            </button>
+          }
+        </div>
+      </form>
+      <p class="note">
+        Almacenamiento local activo hasta que el backend exponga los endpoints de usuarios (RF-08).
+      </p>
+    </aside>
+  </div>
+</section>

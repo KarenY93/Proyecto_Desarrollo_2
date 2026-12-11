@@ -1,0 +1,296 @@
+<section class="page">
+  <header class="head">
+    <div>
+      <h1>Inventario y dotación</h1>
+      <p class="subtitle">
+        Controla existencias por habitación, reposiciones, consumos del minibar y alertas de stock bajo.
+      </p>
+    </div>
+    <button type="button" class="btn-outline" (click)="loadOverview()" [disabled]="loading()">
+      {{ loading() ? 'Actualizando…' : 'Actualizar' }}
+    </button>
+  </header>
+
+  <section class="kpis" aria-label="Resumen de dotación">
+    <div class="kpi" [class.kpi-warn]="alerts().length > 0">
+      <span class="kpi-label">Alertas stock bajo</span>
+      <strong class="kpi-value">{{ alerts().length }}</strong>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Artículos de dotación</span>
+      <strong class="kpi-value">{{ items().length }}</strong>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Estadías en curso</span>
+      <strong class="kpi-value">{{ activeReservations().length }}</strong>
+    </div>
+  </section>
+
+  <div class="tabs-bar" role="tablist" aria-label="Vistas de inventario">
+    <button
+      type="button"
+      class="tab"
+      [class.active]="tab() === 'ROOM'"
+      (click)="setTab('ROOM')"
+    >
+      Por habitación
+    </button>
+    <button
+      type="button"
+      class="tab"
+      [class.active]="tab() === 'ALERTS'"
+      (click)="setTab('ALERTS')"
+    >
+      Alertas ({{ alerts().length }})
+    </button>
+    <button
+      type="button"
+      class="tab"
+      [class.active]="tab() === 'ITEMS'"
+      (click)="setTab('ITEMS')"
+    >
+      Catálogo ({{ items().length }})
+    </button>
+  </div>
+
+  @if (notice()) {
+    <p class="banner ok" role="status">{{ notice() }}</p>
+  }
+  @if (error()) {
+    <p class="banner bad" role="alert">{{ error() }}</p>
+  }
+
+  @if (tab() === 'ROOM') {
+    <div class="toolbar card">
+      <label class="room-select">
+        <span>Habitación</span>
+        <select
+          aria-label="Seleccionar habitación"
+          [ngModel]="selectedRoomId()"
+          (ngModelChange)="selectRoom($event)"
+        >
+          @for (room of rooms(); track room.id) {
+            <option [value]="room.id">{{ roomOptionLabel(room) }}</option>
+          }
+        </select>
+      </label>
+
+      @if (roomSupplies(); as sup) {
+        <span class="badge" [class.badge-warn]="sup.lowStockCount > 0">
+          {{ sup.lowStockCount }} alerta(s) en Hab. {{ sup.roomNumber }}
+        </span>
+      }
+    </div>
+
+    @if (loadingRoom()) {
+      <p class="empty card">Cargando dotación de la habitación…</p>
+    } @else {
+      @if (roomSupplies(); as sup) {
+        <div class="split">
+        <div class="card">
+          <h2>Dotación de Hab. {{ sup.roomNumber }}</h2>
+          <div class="lines">
+            @for (line of sup.lines; track line.itemId) {
+              <div class="stock-row" [class.low]="line.lowStock">
+                <div>
+                  <strong>{{ line.name }}</strong>
+                  <span class="cat">{{ categoryLabels[line.category] }}</span>
+                  <p class="muted">
+                    Stock: <strong>{{ line.quantity }}</strong> · Mínimo: {{ line.minStock }}
+                    @if (line.unitPrice > 0) {
+                      · {{ cop(line.unitPrice) }}
+                    }
+                  </p>
+                </div>
+                <div class="row-actions">
+                  @if (line.lowStock) {
+                    <span class="badge badge-warn">Stock bajo</span>
+                  }
+                  <button
+                    type="button"
+                    class="btn-outline btn-sm"
+                    (click)="restockItem(sup.roomId, line.itemId, 1)"
+                    [disabled]="busyKey() === 'restock:' + sup.roomId + ':' + line.itemId"
+                  >
+                    +1
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-outline btn-sm"
+                    (click)="restockItem(sup.roomId, line.itemId, 2)"
+                    [disabled]="busyKey() === 'restock:' + sup.roomId + ':' + line.itemId"
+                  >
+                    Reponer +2
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <aside class="card minibar-panel">
+          <h2>Consumos de minibar</h2>
+          @if (minibarLines().length === 0) {
+            <p class="muted">Esta habitación no incluye minibar.</p>
+          } @else {
+            @if (activeReservationForRoom(); as active) {
+              <p class="muted">
+                Estadía activa: <strong>{{ active.code }}</strong> ({{ active.guestName }})
+              </p>
+              <form class="consume-form" (ngSubmit)="submitConsumption()">
+                <label>
+                  Artículo del minibar
+                  <select
+                    name="consumeItemId"
+                    [ngModel]="consumeItemId()"
+                    (ngModelChange)="consumeItemId.set($event)"
+                  >
+                    @for (m of minibarLines(); track m.itemId) {
+                      <option [value]="m.itemId">
+                        {{ m.name }} ({{ cop(m.unitPrice) }} · disp. {{ m.quantity }})
+                      </option>
+                    }
+                  </select>
+                </label>
+                <label>
+                  Cantidad
+                  <input
+                    type="number"
+                    name="consumeQty"
+                    min="1"
+                    [ngModel]="consumeQty()"
+                    (ngModelChange)="consumeQty.set(+$event)"
+                  />
+                </label>
+                <button type="submit" class="btn btn-sm" [disabled]="busyKey() === 'consume'">
+                  {{ busyKey() === 'consume' ? 'Cargando…' : 'Cargar a la cuenta' }}
+                </button>
+              </form>
+
+              @if (charges(); as ch) {
+                <h3>Cargos de esta estadía</h3>
+                @if (ch.consumptions.length === 0) {
+                  <p class="muted">Aún no hay consumos registrados.</p>
+                } @else {
+                  @for (c of ch.consumptions; track c.id) {
+                    <div class="charge-line">
+                      <span>{{ c.itemName }} ({{ c.quantity }} × {{ cop(c.unitPrice) }})</span>
+                      <strong>{{ cop(c.total) }}</strong>
+                    </div>
+                  }
+                  <div class="charge-total">
+                    <span>Total minibar</span>
+                    <strong>{{ cop(ch.total) }}</strong>
+                  </div>
+                }
+              }
+            } @else {
+              <p class="muted">
+                Esta habitación no tiene una estadía en curso. Realiza el check-in en Recepción para cargar consumos del minibar.
+              </p>
+            }
+          }
+        </aside>
+      </div>
+      }
+    }
+  } @else if (tab() === 'ALERTS') {
+    @if (alerts().length === 0) {
+      <p class="empty card">No hay alertas de existencias bajas.</p>
+    } @else {
+      <div class="grid">
+        @for (alert of alerts(); track alert.roomId + ':' + alert.itemId) {
+          <article class="card alert-card">
+            <header class="alert-head">
+              <div>
+                <span class="eyebrow">Hab. {{ alert.roomNumber }}</span>
+                <h2>{{ alert.itemName }}</h2>
+              </div>
+              <span class="badge badge-warn">{{ alert.quantity }} / mín. {{ alert.minStock }}</span>
+            </header>
+            <div class="row-actions">
+              <button
+                type="button"
+                class="btn btn-sm"
+                (click)="restockItem(alert.roomId, alert.itemId, 2)"
+                [disabled]="busyKey() === 'restock:' + alert.roomId + ':' + alert.itemId"
+              >
+                Reponer +2
+              </button>
+              <button
+                type="button"
+                class="btn-outline btn-sm"
+                (click)="goToRoom(alert.roomId)"
+              >
+                Ver habitación
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  } @else {
+    <div class="grid">
+      @for (item of items(); track item.id) {
+        <article class="card item-card">
+          <header class="alert-head">
+            <div>
+              <h2>{{ item.name }}</h2>
+              <span class="cat">{{ categoryLabels[item.category] }}</span>
+            </div>
+            @if (item.unitPrice > 0) {
+              <strong>{{ cop(item.unitPrice) }}</strong>
+            }
+          </header>
+          <p class="muted">
+            Dotación inicial: {{ item.defaultStock }} · Stock mínimo: {{ item.minStock }}
+          </p>
+
+          @if (editingItemId() === item.id) {
+            <form class="edit-form" (ngSubmit)="saveItem(item)">
+              <label>
+                Stock mínimo
+                <input
+                  type="number"
+                  name="editMinStock"
+                  min="0"
+                  [ngModel]="editMinStock()"
+                  (ngModelChange)="editMinStock.set(+$event)"
+                />
+              </label>
+              <label>
+                Precio unitario (COP)
+                <input
+                  type="number"
+                  name="editUnitPrice"
+                  min="0"
+                  step="500"
+                  [ngModel]="editUnitPrice()"
+                  (ngModelChange)="editUnitPrice.set(+$event)"
+                />
+              </label>
+              <div class="row-actions">
+                <button
+                  type="submit"
+                  class="btn btn-sm"
+                  [disabled]="busyKey() === 'item:' + item.id"
+                >
+                  Guardar
+                </button>
+                <button type="button" class="btn-outline btn-sm" (click)="cancelEditItem()">
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          } @else {
+            <div class="row-actions">
+              <button type="button" class="btn-outline btn-sm" (click)="startEditItem(item)">
+                Ajustar stock / precio
+              </button>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>
