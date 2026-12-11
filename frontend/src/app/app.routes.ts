@@ -4,6 +4,7 @@ import { BookingPageComponent } from './features/booking/booking-page.component'
 import { CatalogPageComponent } from './features/catalog/catalog-page.component';
 import { AvailabilityPageComponent } from './features/availability/availability-page.component';
 import { HomePageComponent } from './features/home/home-page.component';
+import { InventoryPageComponent } from './features/inventory/inventory-page.component';
 import { LoginPageComponent } from './features/auth/login-page.component';
 import { MyReservationsPageComponent } from './features/my-reservations/my-reservations-page.component';
 import { ReceptionPageComponent } from './features/reception/reception-page.component';
@@ -66,9 +67,9 @@ export const routes: Routes = [
   },
   {
     path: 'inventory',
-    component: ComingSoonPageComponent,
+    component: InventoryPageComponent,
     canActivate: [roleGuard(...staff)],
-    data: { title: 'Inventario y dotación', rf: 'RF-05' },
+    title: 'Inventario y dotación · Hotel Bahía',
   },
 
   // Solo administración
