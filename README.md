@@ -8,12 +8,12 @@ Aplicación web para la gestión integral del **Hotel Bahía** (catálogo, dispo
 
 ## URLs públicas y monitoreo
 
-- **Frontend (GitHub Pages):** `https://kareny93.github.io/Proyecto_Desarrollo_2/` *(actualizar tras activar Pages)*
-- **Backend API (Render):** `https://<servicio-render>.onrender.com` *(actualizar tras crear el Web Service)*
-- **Healthcheck público:** `GET <BACKEND_URL>/health`
-- **Versión y commit en ejecución:** `GET <BACKEND_URL>/version` y pie de página del frontend
-- **Métricas:** `GET <BACKEND_URL>/metrics`
-- **Monitor externo de disponibilidad:** Configurar un monitor HTTP (por ejemplo **UptimeRobot** o **Cron-job.org**) consultando `GET <BACKEND_URL>/health` cada 5 minutos con alerta por correo ante respuestas distintas de `200 OK`.
+- **Frontend (GitHub Pages):** https://kareny93.github.io/Proyecto_Desarrollo_2/
+- **Backend API (Render):** https://proyecto-desarrollo-2-backend-sha-2f7e5ea.onrender.com
+- **Healthcheck público:** https://proyecto-desarrollo-2-backend-sha-2f7e5ea.onrender.com/health
+- **Versión y commit en ejecución:** https://proyecto-desarrollo-2-backend-sha-2f7e5ea.onrender.com/version y pie de página del frontend
+- **Métricas:** https://proyecto-desarrollo-2-backend-sha-2f7e5ea.onrender.com/metrics
+- **Monitor externo de disponibilidad:** Monitor HTTP configurado en **UptimeRobot** consultando `GET /health` cada 5 minutos con alerta por correo ante respuestas distintas de `200 OK`.
 
 ---
 
@@ -28,7 +28,7 @@ Aplicación web para la gestión integral del **Hotel Bahía** (catálogo, dispo
 | **RF-05** | Dotación, minibar y alertas de stock bajo | `/api/supplies` | `/inventory` |
 | **RF-06** | Recepción: check-in, check-out, cambio de hab., PDF | `/api/reception` | `/reception` |
 | **RF-07** | Panel administrativo (ocupación, ingresos, estados) | `/api/availability/calendar`, `/api/reservations` | `/reports` |
-| **RF-08** | Seguridad por rol y PostgreSQL (migraciones + semilla) | `src/database`, `src/persistence` | `AuthService`, `roleGuard`, `/login` |
+| **RF-08** | Seguridad por rol y PostgreSQL (migraciones + semilla) | `/api/auth` (JWT, registro, recuperación, invitaciones), `src/database`, `src/persistence` | `AuthService`, `roleGuard`, `/login`, `/register`, `/recover-password`, `/users` |
 | **RF-09** | Concurrencia en reservas simultáneas | Exclusión `EXCLUDE gist` + pruebas | Manejo de conflictos `409` |
 
 ---
@@ -67,7 +67,12 @@ npm ci
 npm start
 ```
 
-En desarrollo local, el login dispone de modo demo con sufijo de rol (`ana.H` huésped, `rosa.R` recepcionista, `admin.A` administrador) y cualquier contraseña.
+Cuentas iniciales de prueba (contraseña por defecto `bahia123`, configurable con `DEMO_USER_PASSWORD`):
+- **Administrador:** `admin` (`admin@hotelbahia.co`)
+- **Recepcionista:** `rosa` (`rosa.recepcion@hotelbahia.co`)
+- **Huésped:** `ana` (`ana.perez@correo.com`)
+
+También está habilitado el registro público de huéspedes (`/register`), la recuperación de contraseña con código temporal (`/recover-password`) y la generación de códigos de invitación de un solo uso desde `/users` para dar de alta nuevos recepcionistas.
 
 ---
 
