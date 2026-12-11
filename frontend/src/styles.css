@@ -91,18 +91,18 @@
   box-sizing: border-box;
 }
 
-html {
+html,
+body {
+  margin: 0;
   width: 100%;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: var(--scroll-thumb) transparent;
+  height: 100%;
+  overflow: hidden;
 }
 
-/* Barra de desplazamiento flotante tipo píldora, sin flechas ni pista gris */
+/* Barra de desplazamiento flotante tipo píldora (sin flechas ni pista gris en Chrome/Edge) */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-button {
@@ -126,10 +126,18 @@ html {
   background-color: var(--scroll-thumb-hover);
 }
 
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+}
+
 body {
-  margin: 0;
-  width: 100%;
-  min-height: 100dvh;
   font-family: var(--fuente-textos);
   background: var(--bg);
   color: var(--text);
