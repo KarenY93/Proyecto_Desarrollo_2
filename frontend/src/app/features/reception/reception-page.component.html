@@ -1,0 +1,350 @@
+<section class="page">
+  <header class="head">
+    <div>
+      <h1>Recepción</h1>
+      <p class="subtitle">
+        Gestiona check-in, check-out, cambio de habitación y cuenta de la estadía en PDF.
+      </p>
+    </div>
+    <button type="button" class="btn-outline" (click)="loadData()" [disabled]="loading()">
+      {{ loading() ? 'Actualizando…' : 'Actualizar' }}
+    </button>
+  </header>
+
+  <section class="kpis" aria-label="Resumen operativo">
+    <div class="kpi">
+      <span class="kpi-label">Por ingresar</span>
+      <strong class="kpi-value">{{ counts().confirmadas }}</strong>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">En curso</span>
+      <strong class="kpi-value">{{ counts().enCurso }}</strong>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Finalizadas</span>
+      <strong class="kpi-value">{{ counts().finalizadas }}</strong>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Hab. disponibles</span>
+      <strong class="kpi-value">{{ counts().habitacionesLibres }}</strong>
+    </div>
+  </section>
+
+  <div class="toolbar card">
+    <div class="tabs" role="tablist" aria-label="Filtrar reservas">
+      <button
+        type="button"
+        class="tab"
+        [class.active]="statusFilter() === 'ACTIVAS'"
+        (click)="setFilter('ACTIVAS')"
+      >
+        Activas
+      </button>
+      <button
+        type="button"
+        class="tab"
+        [class.active]="statusFilter() === 'CONFIRMADA'"
+        (click)="setFilter('CONFIRMADA')"
+      >
+        Confirmadas
+      </button>
+      <button
+        type="button"
+        class="tab"
+        [class.active]="statusFilter() === 'EN_CURSO'"
+        (click)="setFilter('EN_CURSO')"
+      >
+        En curso
+      </button>
+      <button
+        type="button"
+        class="tab"
+        [class.active]="statusFilter() === 'FINALIZADA'"
+        (click)="setFilter('FINALIZADA')"
+      >
+        Finalizadas
+      </button>
+      <button
+        type="button"
+        class="tab"
+        [class.active]="statusFilter() === 'TODAS'"
+        (click)="setFilter('TODAS')"
+      >
+        Todas
+      </button>
+    </div>
+
+    <label class="search">
+      <span class="sr-only">Buscar por código, huésped o habitación</span>
+      <input
+        type="search"
+        name="search"
+        placeholder="Buscar por código, huésped o hab…"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+      />
+    </label>
+  </div>
+
+  @if (notice()) {
+    <p class="banner ok" role="status">{{ notice() }}</p>
+  }
+  @if (error()) {
+    <p class="banner bad" role="alert">{{ error() }}</p>
+  }
+
+  <div class="layout" [class.with-account]="account() !== null">
+    <div class="list">
+      @if (loading() && reservations().length === 0) {
+        <p class="empty card">Cargando reservas y habitaciones…</p>
+      } @else if (filteredReservations().length === 0) {
+        <p class="empty card">No hay reservas que coincidan con el filtro actual.</p>
+      } @else {
+        @for (res of filteredReservations(); track res.id) {
+          <article class="res-card card">
+            <header class="res-head">
+              <div>
+                <span class="code">{{ res.code }}</span>
+                <h2>{{ res.guestName }}</h2>
+                <p class="muted">{{ res.guestEmail }} · {{ res.guests }} huésped(es)</p>
+              </div>
+              <span class="badge" [attr.data-status]="res.status">
+                {{ reservationLabels[res.status] }}
+              </span>
+            </header>
+
+            <dl class="meta">
+              <div>
+                <dt>Habitación</dt>
+                <dd>
+                  {{ roomLabel(res.roomId) }}
+                  @if (roomStatus(res.roomId); as rStatus) {
+                    <span class="room-pill" [attr.data-room]="rStatus">
+                      {{ roomStatusLabels[rStatus] }}
+                    </span>
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>Estadía</dt>
+                <dd>{{ res.checkIn }} → {{ res.checkOut }} ({{ res.nights }} noche(s))</dd>
+              </div>
+              <div>
+                <dt>Hospedaje</dt>
+                <dd>{{ cop(res.totalAmount) }}</dd>
+              </div>
+            </dl>
+
+            <div class="actions">
+              @if (res.status === 'CONFIRMADA') {
+                <button
+                  type="button"
+                  class="btn btn-sm"
+                  (click)="doCheckIn(res)"
+                  [disabled]="busyId() === res.id"
+                >
+                  {{ busyId() === res.id ? 'Procesando…' : 'Hacer check-in' }}
+                </button>
+              }
+
+              @if (res.status === 'EN_CURSO') {
+                <button
+                  type="button"
+                  class="btn-outline btn-sm"
+                  (click)="openChangeRoom(res)"
+                  [disabled]="busyId() === res.id"
+                >
+                  Cambiar habitación
+                </button>
+                <button
+                  type="button"
+                  class="btn-outline btn-sm"
+                  (click)="viewAccount(res)"
+                  [disabled]="loadingAccountId() === res.id"
+                >
+                  {{ loadingAccountId() === res.id ? 'Cargando…' : 'Ver cuenta' }}
+                </button>
+                <button
+                  type="button"
+                  class="btn-outline btn-sm"
+                  (click)="downloadPdf(res.id, res.code)"
+                  [disabled]="downloadingPdfId() === res.id"
+                >
+                  {{ downloadingPdfId() === res.id ? 'Generando…' : 'PDF' }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm"
+                  (click)="askCheckOut(res)"
+                  [disabled]="busyId() === res.id"
+                >
+                  Check-out
+                </button>
+              }
+
+              @if (res.status === 'FINALIZADA') {
+                <button
+                  type="button"
+                  class="btn-outline btn-sm"
+                  (click)="viewAccount(res)"
+                  [disabled]="loadingAccountId() === res.id"
+                >
+                  {{ loadingAccountId() === res.id ? 'Cargando…' : 'Ver cuenta' }}
+                </button>
+                <button
+                  type="button"
+                  class="btn-outline btn-sm"
+                  (click)="downloadPdf(res.id, res.code)"
+                  [disabled]="downloadingPdfId() === res.id"
+                >
+                  {{ downloadingPdfId() === res.id ? 'Generando…' : 'Descargar PDF' }}
+                </button>
+              }
+            </div>
+
+            @if (changingRoomForId() === res.id) {
+              <div class="inline-panel">
+                <h3>Cambiar habitación</h3>
+                <p class="muted">
+                  La habitación anterior pasará a En limpieza y se conservará la tarifa actual.
+                </p>
+                @if (candidateRoomsFor(res).length === 0) {
+                  <p class="warn-text">
+                    No hay otras habitaciones disponibles con capacidad para {{ res.guests }} huésped(es).
+                  </p>
+                  <button type="button" class="btn-outline btn-sm" (click)="cancelChangeRoom()">
+                    Cerrar
+                  </button>
+                } @else {
+                  <div class="inline-row">
+                    <select
+                      aria-label="Nueva habitación"
+                      [ngModel]="selectedNewRoomId()"
+                      (ngModelChange)="selectedNewRoomId.set($event)"
+                    >
+                      @for (room of candidateRoomsFor(res); track room.id) {
+                        <option [value]="room.id">{{ roomOptionLabel(room) }}</option>
+                      }
+                    </select>
+                    <button
+                      type="button"
+                      class="btn btn-sm"
+                      (click)="submitChangeRoom(res)"
+                      [disabled]="busyId() === res.id"
+                    >
+                      Confirmar cambio
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-outline btn-sm"
+                      (click)="cancelChangeRoom()"
+                      [disabled]="busyId() === res.id"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+
+            @if (confirmCheckOutId() === res.id) {
+              <div class="inline-panel warn-panel">
+                <p>
+                  ¿Confirmar check-out de <strong>{{ res.code }}</strong>? La reserva pasará a
+                  Finalizada y la habitación quedará En limpieza.
+                </p>
+                <div class="actions">
+                  <button
+                    type="button"
+                    class="btn btn-sm"
+                    (click)="confirmCheckOut(res)"
+                    [disabled]="busyId() === res.id"
+                  >
+                    {{ busyId() === res.id ? 'Finalizando…' : 'Confirmar check-out' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-outline btn-sm"
+                    (click)="cancelCheckOut()"
+                    [disabled]="busyId() === res.id"
+                  >
+                    Volver
+                  </button>
+                </div>
+              </div>
+            }
+          </article>
+        }
+      }
+    </div>
+
+    @if (account(); as acc) {
+      <aside class="account card" aria-label="Cuenta de la estadía">
+        <header class="acc-head">
+          <div>
+            <span class="code">{{ acc.code }}</span>
+            <h2>Cuenta de la estadía</h2>
+            <p class="muted">Emitida: {{ formatDateTime(acc.issuedAt) }}</p>
+          </div>
+          <button type="button" class="icon-close" aria-label="Cerrar cuenta" (click)="closeAccount()">
+            ×
+          </button>
+        </header>
+
+        <dl class="acc-info">
+          <div><dt>Huésped</dt><dd>{{ acc.guestName }} ({{ acc.guestEmail }})</dd></div>
+          <div><dt>Habitación</dt><dd>Hab. {{ acc.roomNumber }} · {{ acc.roomTypeName }}</dd></div>
+          <div><dt>Fechas</dt><dd>{{ acc.checkIn }} → {{ acc.checkOut }} ({{ acc.nights }} noche(s))</dd></div>
+        </dl>
+
+        <h3>Hospedaje</h3>
+        <div class="line">
+          <span>{{ acc.nights }} noche(s) × {{ cop(acc.lodging.baseRate) }}</span>
+          <span>{{ cop(acc.lodging.baseSubtotal) }}</span>
+        </div>
+        @if (acc.lodging.highSeasonSurcharge > 0) {
+          <div class="line">
+            <span>Recargo temporada alta</span>
+            <span>{{ cop(acc.lodging.highSeasonSurcharge) }}</span>
+          </div>
+        }
+        <div class="line strong">
+          <span>Subtotal hospedaje</span>
+          <span>{{ cop(acc.lodging.total) }}</span>
+        </div>
+
+        <h3>Consumos de minibar</h3>
+        @if (acc.consumptions.length === 0) {
+          <p class="muted">Sin consumos registrados.</p>
+        } @else {
+          @for (item of acc.consumptions; track item.id) {
+            <div class="line">
+              <span>{{ item.itemName }} ({{ item.quantity }} × {{ cop(item.unitPrice) }})</span>
+              <span>{{ cop(item.total) }}</span>
+            </div>
+          }
+          <div class="line strong">
+            <span>Subtotal consumos</span>
+            <span>{{ cop(acc.consumptionsTotal) }}</span>
+          </div>
+        }
+
+        <div class="total-row">
+          <span>Total a pagar</span>
+          <strong>{{ cop(acc.total) }}</strong>
+        </div>
+
+        <div class="actions">
+          <button
+            type="button"
+            class="btn btn-sm"
+            (click)="downloadPdf(acc.reservationId, acc.code)"
+            [disabled]="downloadingPdfId() === acc.reservationId"
+          >
+            {{ downloadingPdfId() === acc.reservationId ? 'Generando PDF…' : 'Descargar cuenta PDF' }}
+          </button>
+        </div>
+      </aside>
+    }
+  </div>
+</section>

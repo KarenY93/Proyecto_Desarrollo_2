@@ -1,0 +1,172 @@
+<section class="page">
+  <header class="head">
+    <div>
+      <h1>Panel administrativo</h1>
+      <p class="subtitle">
+        Ocupación diaria, ingresos por mes y distribución de reservas por estado.
+      </p>
+    </div>
+
+    <div class="controls">
+      <select
+        aria-label="Mes del reporte"
+        [ngModel]="selectedMonth()"
+        (ngModelChange)="selectedMonth.set(+$event); onPeriodChange()"
+      >
+        @for (label of monthNames; track label; let i = $index) {
+          <option [value]="i + 1">{{ label }}</option>
+        }
+      </select>
+
+      <select
+        aria-label="Año del reporte"
+        [ngModel]="selectedYear()"
+        (ngModelChange)="selectedYear.set(+$event); onPeriodChange()"
+      >
+        @for (year of yearOptions; track year) {
+          <option [value]="year">{{ year }}</option>
+        }
+      </select>
+
+      <button type="button" class="btn-outline" (click)="loadReports()" [disabled]="loading()">
+        {{ loading() ? 'Actualizando…' : 'Actualizar' }}
+      </button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="banner bad" role="alert">{{ error() }}</p>
+  }
+
+  <section class="kpis" aria-label="Indicadores clave">
+    <div class="kpi">
+      <span class="kpi-label">Ocupación promedio ({{ selectedMonthLabel() }})</span>
+      <strong class="kpi-value">{{ occupancy().averageRate }}%</strong>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Pico de ocupación</span>
+      @if (occupancy().peakDay; as peak) {
+        <strong class="kpi-value">{{ peak.occupancyRate }}%</strong>
+        <span class="kpi-sub">Día {{ peak.day }} ({{ peak.occupiedCount }}/{{ occupancy().totalRooms }})</span>
+      } @else {
+        <strong class="kpi-value">0%</strong>
+      }
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Ingresos {{ selectedYear() }}</span>
+      <strong class="kpi-value">{{ cop(annualRevenue()) }}</strong>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Reservas registradas</span>
+      <strong class="kpi-value">{{ reservations().length }}</strong>
+    </div>
+  </section>
+
+  @if (loading() && !calendar()) {
+    <p class="empty card">Cargando reportes…</p>
+  } @else {
+    <section class="card chart-card" aria-label="Ocupación diaria">
+      <header class="card-head">
+        <div>
+          <h2>Ocupación diaria · {{ selectedMonthLabel() }}</h2>
+          <p class="muted">
+            Porcentaje de habitaciones ocupadas o reservadas por día ({{ occupancy().totalRooms }} habitaciones).
+          </p>
+        </div>
+        @if (focusedDay(); as day) {
+          <span class="day-detail">
+            {{ day.date }}: <strong>{{ day.occupancyRate }}%</strong>
+            ({{ day.occupiedCount }} ocup. · {{ day.availableCount }} disp. · {{ day.maintenanceCount }} mant.)
+          </span>
+        }
+      </header>
+
+      @if (occupancy().days.length === 0) {
+        <p class="muted">Sin datos de ocupación para este mes.</p>
+      } @else {
+        <div class="occ-chart" role="list" aria-label="Barras de ocupación diaria">
+          @for (day of occupancy().days; track day.date) {
+            <button
+              type="button"
+              class="occ-col"
+              [class.selected]="focusedDay()?.date === day.date"
+              [title]="barTitle(day)"
+              (click)="selectDay(day)"
+            >
+              <span class="occ-track">
+                <span class="occ-fill" [style.height.%]="day.occupancyRate"></span>
+              </span>
+              <span class="occ-day">{{ day.day }}</span>
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    <div class="grid-two">
+      <section class="card chart-card" aria-label="Ingresos por mes">
+        <h2>Ingresos por mes · {{ selectedYear() }}</h2>
+        <p class="muted">
+          Suma de hospedaje de reservas confirmadas, en curso y finalizadas (más cargos por cancelación).
+        </p>
+
+        <div class="rev-chart">
+          @for (m of monthlyRevenue(); track m.monthKey) {
+            <div class="rev-col" [title]="m.label + ': ' + cop(m.revenue) + ' (' + m.reservationsCount + ' res.)'">
+              <span class="rev-track">
+                <span class="rev-fill" [style.height.%]="m.barHeight"></span>
+              </span>
+              <span class="rev-label">{{ m.label }}</span>
+              <span class="rev-count">{{ m.reservationsCount }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="rev-list">
+          @for (m of monthlyRevenue(); track m.monthKey) {
+            @if (m.revenue > 0) {
+              <div class="rev-row">
+                <span>{{ m.label }} {{ selectedYear() }} ({{ m.reservationsCount }} res.)</span>
+                <strong>{{ cop(m.revenue) }}</strong>
+              </div>
+            }
+          }
+        </div>
+      </section>
+
+      <section class="card chart-card" aria-label="Reservas por estado">
+        <h2>Reservas por estado</h2>
+        <p class="muted">Distribución acumulada del historial de reservas del hotel.</p>
+
+        @if (reservations().length > 0) {
+          <div class="stacked-bar" aria-hidden="true">
+            @for (st of statusBreakdown(); track st.status) {
+              @if (st.count > 0) {
+                <span
+                  class="stack-seg"
+                  [attr.data-status]="st.status"
+                  [style.width.%]="st.percentage"
+                ></span>
+              }
+            }
+          </div>
+        }
+
+        <div class="status-list">
+          @for (st of statusBreakdown(); track st.status) {
+            <div class="status-row">
+              <div class="status-left">
+                <span class="dot" [attr.data-status]="st.status"></span>
+                <span>{{ st.label }}</span>
+              </div>
+              <div class="status-right">
+                <strong>{{ st.count }}</strong>
+                <span class="muted">({{ st.percentage }}%)</span>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  }
+</section>
