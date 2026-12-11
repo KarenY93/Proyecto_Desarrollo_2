@@ -65,19 +65,13 @@ jobs:
           IMAGE_REF: ${{ steps.target.outputs.image_ref }}
         run: |
           if [ -n "$RENDER_API_KEY" ] && [ -n "$RENDER_SERVICE_ID" ]; then
-            echo "Apuntando Render a ${IMAGE_REF}..."
-            curl --fail-with-body -sS -X PATCH \
-              "https://api.render.com/v1/services/${RENDER_SERVICE_ID}" \
-              -H "Authorization: Bearer ${RENDER_API_KEY}" \
-              -H "Content-Type: application/json" \
-              -d "{\"imagePath\":\"${IMAGE_REF}\"}"
-            echo ""
-            echo "Iniciando despliegue de rollback en Render..."
+            echo "Iniciando despliegue de rollback en Render con ${IMAGE_REF}..."
             curl --fail-with-body -sS -X POST \
               "https://api.render.com/v1/services/${RENDER_SERVICE_ID}/deploys" \
+              -H "Accept: application/json" \
               -H "Authorization: Bearer ${RENDER_API_KEY}" \
               -H "Content-Type: application/json" \
-              -d '{"clearCache":"do_not_clear"}'
+              -d "{\"imageUrl\":\"${IMAGE_REF}\"}"
           elif [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
             echo "Disparando Render Deploy Hook para rollback (${IMAGE_REF})..."
             curl --fail-with-body -sS -X POST "$RENDER_DEPLOY_HOOK_URL"
