@@ -6,6 +6,15 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-11
+
+### Añadido
+- Imágenes `.webp` del Hotel Bahía (Estándar, Doble Superior, Suite Bahía y panorámica de inicio de sesión) en `frontend/public/images/`.
+- Declaración en `README.md` de los 7 recursos visuales generados con Gemini.
+
+### Corregido
+- Resolución de rutas relativas `.webp` en `RoomImageComponent` y en las pantallas de autenticación para compatibilidad con el `base-href` de GitHub Pages.
+
 ## [1.0.0] - 2026-12-11
 
 ### Añadido
