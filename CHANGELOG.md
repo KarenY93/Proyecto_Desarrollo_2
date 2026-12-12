@@ -6,6 +6,19 @@ y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-11
+
+### Añadido
+- Despliegue continuo en la nube (`.github/workflows/deploy.yml`): publicación de imagen del backend en GHCR con etiquetas inmutables (nunca `latest`), despliegue automático en Render conectado a Neon PostgreSQL, publicación del frontend estático en GitHub Pages y smoke test público (`scripts/smoke-test.mjs`).
+- Workflow manual de recuperación (`.github/workflows/rollback.yml`, `workflow_dispatch`) verificado contra producción para restaurar etiquetas anteriores en GHCR con validación de salud y resumen de auditoría.
+- Registro público de huéspedes (`/register`), recuperación de contraseña con código temporal de 6 dígitos (`/recover-password`) y códigos de invitación de un solo uso desde `/users` para dar de alta recepcionistas y administradores.
+- Footer multi-columna informativo (con versión y commit en ejecución) y barra de desplazamiento personalizada integrada al contenedor principal.
+- Documentación operativa completa en `README.md` con URLs públicas, guía de Docker Compose, CI/CD, rollback, monitor externo y declaración de uso de IA.
+
+### Cambiado
+- Autenticación simplificada a usuario o correo y contraseña, eliminando la obligatoriedad de sufijos (`.H`, `.R`, `.A`) y conectando `/users` al backend real (`/api/auth/users`, `/api/auth/invites`).
+- Mejoras de accesibilidad, contraste en modo claro y oscuro, placeholders adaptados al tema oscuro y transiciones suaves en el carrusel de imágenes.
+
 ## [0.2.0] - 2026-12-11
 
 ### Añadido
