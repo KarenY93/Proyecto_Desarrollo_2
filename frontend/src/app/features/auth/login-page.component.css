@@ -109,16 +109,17 @@ input {
   color: var(--text-muted);
 }
 
-/* Imagen de fondo: marcador en degradado hasta tener la foto del hotel. */
+/* Imagen panorámica del hotel con respaldo en degradado. */
 .hero {
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
   margin-left: -5rem;
   padding: 2rem;
-  background:
-    linear-gradient(to top, rgb(18 59 74 / 70%), transparent 55%),
-    linear-gradient(160deg, #f0b27a 0%, #6fb7c3 45%, #1d6c7a 100%);
+  background-color: var(--azul-profundo);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .hero-text {

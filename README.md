@@ -145,6 +145,7 @@ En cumplimiento de las observaciones del curso, el equipo declara que se utiliza
 
 - Redacción inicial y refactorización de componentes Angular, servicios, estilos responsivos y pruebas unitarias.
 - Diseño y verificación de migraciones SQL, Dockerfiles multi-etapa, `compose.yaml` y workflows de GitHub Actions (`deploy.yml`, `rollback.yml`, `ci.yml`).
+- Generación con **Gemini** de las 7 imágenes ilustrativas del Hotel Bahía en formato `.webp` (6 fotografías de las habitaciones Estándar, Doble Superior y Suite Bahía, más la panorámica de la pantalla de inicio de sesión en `frontend/public/images/`).
 - Revisión de código, auditoría de ramas y redacción de documentación técnica.
 
 Todo el código generado fue revisado, probado localmente y validado en el repositorio por los integrantes del equipo, quienes conocen y pueden explicar la arquitectura y cada archivo del proyecto.

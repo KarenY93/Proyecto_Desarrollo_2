@@ -1,18 +1,18 @@
 import { Component, computed, input, signal } from '@angular/core';
 
 /**
- * Imagen de habitación con respaldo: si no hay foto o no carga, muestra un
- * bloque de color adaptado al tema actual con el nombre, sin verse roto.
+ * Imagen de habitación con respaldo: normaliza rutas locales a relativas
+ * (compatibles con base-href de GitHub Pages) y resuelve los assets locales .webp.
  */
 @Component({
   selector: 'app-room-image',
   template: `
     @if (showImage()) {
       <img
-        [src]="src()"
+        [src]="resolvedSrc()"
         [alt]="label()"
         loading="lazy"
-        (error)="failedSrc.set(src() ?? null)"
+        (error)="failedSrc.set(resolvedSrc() ?? null)"
       />
     } @else {
       <div class="placeholder" role="img" [attr.aria-label]="label()">
@@ -50,7 +50,23 @@ export class RoomImageComponent {
   readonly src = input<string | undefined>();
   readonly label = input.required<string>();
   protected readonly failedSrc = signal<string | null>(null);
+
+  protected readonly resolvedSrc = computed(() => {
+    const raw = this.src()?.trim();
+    if (!raw) {
+      return undefined;
+    }
+    if (/^(https?:)?\/\//i.test(raw) || raw.startsWith('data:')) {
+      return raw;
+    }
+    const relative = raw.replace(/^\/+/, '');
+    if (relative.startsWith('images/rooms/')) {
+      return relative.replace(/\.(jpe?g|png)$/i, '.webp');
+    }
+    return relative;
+  });
+
   protected readonly showImage = computed(
-    () => !!this.src() && this.failedSrc() !== this.src(),
+    () => !!this.resolvedSrc() && this.failedSrc() !== this.resolvedSrc(),
   );
 }
