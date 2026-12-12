@@ -3,12 +3,12 @@
     <h1>Bienvenido</h1>
     <form (ngSubmit)="submit()" #form="ngForm" novalidate>
       <label class="field">
-        <span class="label">Usuario</span>
+        <span class="label">Usuario o correo</span>
         <input
           name="username"
           type="text"
           autocomplete="username"
-          placeholder="nombre.H"
+          placeholder="usuario o correo@ejemplo.com"
           [(ngModel)]="username"
           required
         />
@@ -36,11 +36,6 @@
         </span>
       </label>
 
-      <p class="hint">
-        Tu usuario termina en <strong>.H</strong> (huésped), <strong>.R</strong>
-        (recepcionista) o <strong>.A</strong> (administrador).
-      </p>
-
       @if (error()) {
         <p class="error" role="alert">{{ error() }}</p>
       }
@@ -51,12 +46,12 @@
     </form>
 
     <div class="extra">
-      <span class="soon" aria-disabled="true" title="Próximamente">Crear cuenta</span>
-      <span class="soon" aria-disabled="true" title="Próximamente">Recuperar contraseña</span>
+      <a routerLink="/register">Crear cuenta</a>
+      <a routerLink="/recover-password">Recuperar contraseña</a>
     </div>
 
     @if (demoMode) {
-      <p class="demo">Modo demo: entra con cualquier contraseña, sin backend.</p>
+      <p class="demo">Modo demo: entra con ana, rosa o admin y cualquier contraseña.</p>
     }
   </div>
 

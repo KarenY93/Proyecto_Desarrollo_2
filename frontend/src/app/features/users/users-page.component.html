@@ -1,0 +1,135 @@
+<section class="page">
+  <header class="head">
+    <div>
+      <h1>Gestión de usuarios</h1>
+      <p class="subtitle">
+        Administra los roles del personal y genera códigos de invitación de un solo uso para recepcionistas o administradores.
+      </p>
+    </div>
+    <button type="button" class="btn-outline" (click)="loadData()" [disabled]="loading()">
+      {{ loading() ? 'Actualizando…' : 'Actualizar' }}
+    </button>
+  </header>
+
+  <section class="kpis" aria-label="Resumen de usuarios">
+    <div class="kpi"><span class="kpi-label">Total</span><strong class="kpi-value">{{ counts().total }}</strong></div>
+    <div class="kpi"><span class="kpi-label">Huéspedes</span><strong class="kpi-value">{{ counts().huespedes }}</strong></div>
+    <div class="kpi"><span class="kpi-label">Recepcionistas</span><strong class="kpi-value">{{ counts().recepcionistas }}</strong></div>
+    <div class="kpi"><span class="kpi-label">Administradores</span><strong class="kpi-value">{{ counts().administradores }}</strong></div>
+    <div class="kpi"><span class="kpi-label">Invitaciones activas</span><strong class="kpi-value">{{ counts().invitacionesActivas }}</strong></div>
+  </section>
+
+  @if (notice()) {
+    <p class="banner ok" role="status">{{ notice() }}</p>
+  }
+  @if (error()) {
+    <p class="banner bad" role="alert">{{ error() }}</p>
+  }
+
+  <div class="layout">
+    <div class="card table-panel">
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Filtrar por rol">
+          <button type="button" class="tab" [class.active]="roleFilter() === 'TODOS'" (click)="setRoleFilter('TODOS')">
+            Todos
+          </button>
+          @for (r of roles; track r) {
+            <button type="button" class="tab" [class.active]="roleFilter() === r" (click)="setRoleFilter(r)">
+              {{ roleLabels[r] }}
+            </button>
+          }
+        </div>
+        <input
+          type="search"
+          placeholder="Buscar nombre, usuario o correo…"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+        />
+      </div>
+
+      @if (loading() && users().length === 0) {
+        <p class="empty">Cargando usuarios…</p>
+      } @else if (filteredUsers().length === 0) {
+        <p class="empty">No hay usuarios que coincidan con el filtro.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Rol actual</th>
+                <th>Cambiar rol</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of filteredUsers(); track user.id) {
+                <tr>
+                  <td>
+                    <strong>{{ user.fullName }}</strong>
+                    <div class="sub">{{ user.username }} · {{ user.email }}</div>
+                  </td>
+                  <td><span class="role-pill">{{ roleLabels[user.role] }}</span></td>
+                  <td>
+                    <select
+                      [attr.aria-label]="'Rol de ' + user.username"
+                      [ngModel]="user.role"
+                      (ngModelChange)="changeRole(user, $event)"
+                      [disabled]="busyUserId() === user.id"
+                    >
+                      @for (r of roles; track r) {
+                        <option [value]="r">{{ roleLabels[r] }}</option>
+                      }
+                    </select>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+
+    <aside class="card form-panel">
+      <h2>Invitar personal</h2>
+      <p class="subtitle">
+        Genera un código de un solo uso (válido 24 h). El recepcionista lo ingresa en <strong>Crear cuenta</strong> y elige su propia contraseña.
+      </p>
+
+      <form class="form" (ngSubmit)="generateInvite()">
+        <label>
+          Rol a asignar
+          <select name="inviteRole" [ngModel]="inviteRole()" (ngModelChange)="inviteRole.set($event)">
+            @for (r of staffRoles; track r) {
+              <option [value]="r">{{ roleLabels[r] }}</option>
+            }
+          </select>
+        </label>
+
+        <button type="submit" class="btn btn-sm" [disabled]="creatingInvite()">
+          {{ creatingInvite() ? 'Generando…' : 'Generar código de invitación' }}
+        </button>
+      </form>
+
+      @if (invites().length > 0) {
+        <div class="invites-list">
+          @for (inv of invites(); track inv.code) {
+            <div class="invite-row">
+              <div>
+                <strong>{{ inv.code }}</strong>
+                <div class="sub">
+                  {{ roleLabels[inv.role] }} ·
+                  {{ inv.usedAt ? 'Usado por ' + inv.usedBy : 'Disponible' }}
+                </div>
+              </div>
+              @if (!inv.usedAt) {
+                <button type="button" class="btn-outline btn-xs" (click)="copyCode(inv.code)">
+                  {{ copiedCode() === inv.code ? 'Copiado' : 'Copiar' }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </aside>
+  </div>
+</section>

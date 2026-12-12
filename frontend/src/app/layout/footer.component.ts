@@ -1,14 +1,17 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { VersionService, shortCommit } from '../core/version.service';
 
 @Component({
   selector: 'app-footer',
+  imports: [RouterLink],
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.css',
 })
 export class FooterComponent implements OnInit {
   readonly versions = inject(VersionService);
   readonly short = shortCommit;
+  readonly year = new Date().getFullYear();
 
   ngOnInit(): void {
     this.versions.load();
