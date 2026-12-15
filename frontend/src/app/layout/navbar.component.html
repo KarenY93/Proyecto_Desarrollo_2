@@ -1,5 +1,5 @@
 <header class="navbar">
-  <a routerLink="/" class="brand" aria-label="Hotel Bahía, ir al inicio" (click)="closeMenu()">
+  <a routerLink="/" class="brand" aria-label="Hotel Bahía" (click)="closeMenu()">
     <span class="brand-hotel">Hotel</span><span class="brand-name">Bahía</span>
   </a>
 
@@ -16,6 +16,16 @@
   </nav>
 
   <div class="actions">
+    <button
+      type="button"
+      class="icon-btn lang-btn"
+      (click)="i18n.toggle()"
+      [attr.aria-label]="'nav.switchLang' | t"
+      [title]="'nav.switchLang' | t"
+    >
+      {{ i18n.lang().toUpperCase() }}
+    </button>
+
     <button
       type="button"
       class="icon-btn"
@@ -35,7 +45,7 @@
       type="button"
       class="icon-btn"
       (click)="themeService.toggle()"
-      [attr.aria-label]="themeService.theme() === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+      [attr.aria-label]="themeService.theme() === 'dark' ? ('nav.switchToLight' | t) : ('nav.switchToDark' | t)"
     >
       @if (themeService.theme() === 'dark') {
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -49,9 +59,9 @@
         <span class="user-name">{{ s.username }}</span>
         <span class="user-role">{{ roleLabel() }}</span>
       </div>
-      <button type="button" class="btn-outline" (click)="logout()">Salir</button>
+      <button type="button" class="btn-outline" (click)="logout()">{{ 'nav.logout' | t }}</button>
     } @else {
-      <a routerLink="/login" class="btn-outline" (click)="closeMenu()">Iniciar sesión</a>
+      <a routerLink="/login" class="btn-outline" (click)="closeMenu()">{{ 'nav.login' | t }}</a>
     }
 
     <button
@@ -60,7 +70,7 @@
       (click)="toggleMenu()"
       [attr.aria-expanded]="menuOpen()"
       aria-controls="menu-principal"
-      aria-label="Abrir menú"
+      [attr.aria-label]="'nav.openMenu' | t"
     >
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>

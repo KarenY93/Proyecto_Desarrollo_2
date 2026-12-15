@@ -3,6 +3,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { PushNotificationsService } from '../../core/notifications/push-notifications.service';
+import { I18nService } from '../../core/i18n/i18n.service';
 import type { Reservation } from '../booking/booking.models';
 import { formatCop } from '../catalog/catalog.models';
 import { InventoryApiService } from './inventory-api.service';
@@ -27,6 +28,7 @@ export type InventoryTab = 'ROOM' | 'ALERTS' | 'ITEMS';
 export class InventoryPageComponent implements OnInit {
   private readonly api = inject(InventoryApiService);
   private readonly push = inject(PushNotificationsService);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly cop = formatCop;
   protected readonly categoryLabels = SUPPLY_CATEGORY_LABELS;

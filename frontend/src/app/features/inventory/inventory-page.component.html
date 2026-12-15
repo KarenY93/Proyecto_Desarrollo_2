@@ -1,55 +1,40 @@
 <section class="page">
   <header class="head">
     <div>
-      <h1>Inventario y dotación</h1>
+      <h1>{{ i18n.tx('Inventario y dotación', 'Inventory & Supplies') }}</h1>
       <p class="subtitle">
-        Controla existencias por habitación, reposiciones, consumos del minibar y alertas de stock bajo.
+        {{ i18n.tx('Controla existencias por habitación, reposiciones, consumos del minibar y alertas de stock bajo.', 'Track room supplies, restocking, minibar charges, and low-stock alerts.') }}
       </p>
     </div>
     <button type="button" class="btn-outline" (click)="loadOverview()" [disabled]="loading()">
-      {{ loading() ? 'Actualizando…' : 'Actualizar' }}
+      {{ loading() ? i18n.tx('Actualizando…', 'Refreshing…') : i18n.tx('Actualizar', 'Refresh') }}
     </button>
   </header>
 
-  <section class="kpis" aria-label="Resumen de dotación">
+  <section class="kpis" [attr.aria-label]="i18n.tx('Resumen de dotación', 'Supplies summary')">
     <div class="kpi" [class.kpi-warn]="alerts().length > 0">
-      <span class="kpi-label">Alertas stock bajo</span>
+      <span class="kpi-label">{{ i18n.tx('Alertas stock bajo', 'Low-stock alerts') }}</span>
       <strong class="kpi-value">{{ alerts().length }}</strong>
     </div>
     <div class="kpi">
-      <span class="kpi-label">Artículos de dotación</span>
+      <span class="kpi-label">{{ i18n.tx('Artículos de dotación', 'Supply items') }}</span>
       <strong class="kpi-value">{{ items().length }}</strong>
     </div>
     <div class="kpi">
-      <span class="kpi-label">Estadías en curso</span>
+      <span class="kpi-label">{{ i18n.tx('Estadías en curso', 'Active stays') }}</span>
       <strong class="kpi-value">{{ activeReservations().length }}</strong>
     </div>
   </section>
 
-  <div class="tabs-bar" role="tablist" aria-label="Vistas de inventario">
-    <button
-      type="button"
-      class="tab"
-      [class.active]="tab() === 'ROOM'"
-      (click)="setTab('ROOM')"
-    >
-      Por habitación
+  <div class="tabs-bar" role="tablist" [attr.aria-label]="i18n.tx('Vistas de inventario', 'Inventory views')">
+    <button type="button" class="tab" [class.active]="tab() === 'ROOM'" (click)="setTab('ROOM')">
+      {{ i18n.tx('Por habitación', 'By room') }}
     </button>
-    <button
-      type="button"
-      class="tab"
-      [class.active]="tab() === 'ALERTS'"
-      (click)="setTab('ALERTS')"
-    >
-      Alertas ({{ alerts().length }})
+    <button type="button" class="tab" [class.active]="tab() === 'ALERTS'" (click)="setTab('ALERTS')">
+      {{ i18n.tx('Alertas', 'Alerts') }} ({{ alerts().length }})
     </button>
-    <button
-      type="button"
-      class="tab"
-      [class.active]="tab() === 'ITEMS'"
-      (click)="setTab('ITEMS')"
-    >
-      Catálogo ({{ items().length }})
+    <button type="button" class="tab" [class.active]="tab() === 'ITEMS'" (click)="setTab('ITEMS')">
+      {{ i18n.tx('Catálogo', 'Catalog') }} ({{ items().length }})
     </button>
   </div>
 
@@ -63,12 +48,8 @@
   @if (tab() === 'ROOM') {
     <div class="toolbar card">
       <label class="room-select">
-        <span>Habitación</span>
-        <select
-          aria-label="Seleccionar habitación"
-          [ngModel]="selectedRoomId()"
-          (ngModelChange)="selectRoom($event)"
-        >
+        <span>{{ i18n.tx('Habitación', 'Room') }}</span>
+        <select [attr.aria-label]="i18n.tx('Seleccionar habitación', 'Select room')" [ngModel]="selectedRoomId()" (ngModelChange)="selectRoom($event)">
           @for (room of rooms(); track room.id) {
             <option [value]="room.id">{{ roomOptionLabel(room) }}</option>
           }
@@ -77,26 +58,26 @@
 
       @if (roomSupplies(); as sup) {
         <span class="badge" [class.badge-warn]="sup.lowStockCount > 0">
-          {{ sup.lowStockCount }} alerta(s) en Hab. {{ sup.roomNumber }}
+          {{ sup.lowStockCount }} {{ i18n.tx('alerta(s) en Hab.', 'alert(s) in Room') }} {{ sup.roomNumber }}
         </span>
       }
     </div>
 
     @if (loadingRoom()) {
-      <p class="empty card">Cargando dotación de la habitación…</p>
+      <p class="empty card">{{ i18n.tx('Cargando dotación de la habitación…', 'Loading room supplies…') }}</p>
     } @else {
       @if (roomSupplies(); as sup) {
         <div class="split">
         <div class="card">
-          <h2>Dotación de Hab. {{ sup.roomNumber }}</h2>
+          <h2>{{ i18n.tx('Dotación de Hab.', 'Supplies for Room') }} {{ sup.roomNumber }}</h2>
           <div class="lines">
             @for (line of sup.lines; track line.itemId) {
               <div class="stock-row" [class.low]="line.lowStock">
                 <div>
-                  <strong>{{ line.name }}</strong>
-                  <span class="cat">{{ categoryLabels[line.category] }}</span>
+                  <strong>{{ i18n.translateText(line.name) }}</strong>
+                  <span class="cat">{{ i18n.translateText(categoryLabels[line.category]) }}</span>
                   <p class="muted">
-                    Stock: <strong>{{ line.quantity }}</strong> · Mínimo: {{ line.minStock }}
+                    Stock: <strong>{{ line.quantity }}</strong> · {{ i18n.tx('Mínimo:', 'Min:') }} {{ line.minStock }}
                     @if (line.unitPrice > 0) {
                       · {{ cop(line.unitPrice) }}
                     }
@@ -104,23 +85,13 @@
                 </div>
                 <div class="row-actions">
                   @if (line.lowStock) {
-                    <span class="badge badge-warn">Stock bajo</span>
+                    <span class="badge badge-warn">{{ i18n.tx('Stock bajo', 'Low stock') }}</span>
                   }
-                  <button
-                    type="button"
-                    class="btn-outline btn-sm"
-                    (click)="restockItem(sup.roomId, line.itemId, 1)"
-                    [disabled]="busyKey() === 'restock:' + sup.roomId + ':' + line.itemId"
-                  >
+                  <button type="button" class="btn-outline btn-sm" (click)="restockItem(sup.roomId, line.itemId, 1)" [disabled]="busyKey() === 'restock:' + sup.roomId + ':' + line.itemId">
                     +1
                   </button>
-                  <button
-                    type="button"
-                    class="btn-outline btn-sm"
-                    (click)="restockItem(sup.roomId, line.itemId, 2)"
-                    [disabled]="busyKey() === 'restock:' + sup.roomId + ':' + line.itemId"
-                  >
-                    Reponer +2
+                  <button type="button" class="btn-outline btn-sm" (click)="restockItem(sup.roomId, line.itemId, 2)" [disabled]="busyKey() === 'restock:' + sup.roomId + ':' + line.itemId">
+                    {{ i18n.tx('Reponer +2', 'Restock +2') }}
                   </button>
                 </div>
               </div>
@@ -129,48 +100,38 @@
         </div>
 
         <aside class="card minibar-panel">
-          <h2>Consumos de minibar</h2>
+          <h2>{{ i18n.tx('Consumos de minibar', 'Minibar charges') }}</h2>
           @if (minibarLines().length === 0) {
-            <p class="muted">Esta habitación no incluye minibar.</p>
+            <p class="muted">{{ i18n.tx('Esta habitación no incluye minibar.', 'This room does not include a minibar.') }}</p>
           } @else {
             @if (activeReservationForRoom(); as active) {
               <p class="muted">
-                Estadía activa: <strong>{{ active.code }}</strong> ({{ active.guestName }})
+                {{ i18n.tx('Estadía activa:', 'Active stay:') }} <strong>{{ active.code }}</strong> ({{ active.guestName }})
               </p>
               <form class="consume-form" (ngSubmit)="submitConsumption()">
                 <label>
-                  Artículo del minibar
-                  <select
-                    name="consumeItemId"
-                    [ngModel]="consumeItemId()"
-                    (ngModelChange)="consumeItemId.set($event)"
-                  >
+                  {{ i18n.tx('Artículo del minibar', 'Minibar item') }}
+                  <select name="consumeItemId" [ngModel]="consumeItemId()" (ngModelChange)="consumeItemId.set($event)">
                     @for (m of minibarLines(); track m.itemId) {
                       <option [value]="m.itemId">
-                        {{ m.name }} ({{ cop(m.unitPrice) }} · disp. {{ m.quantity }})
+                        {{ m.name }} ({{ cop(m.unitPrice) }} · {{ i18n.tx('disp.', 'avail.') }} {{ m.quantity }})
                       </option>
                     }
                   </select>
                 </label>
                 <label>
-                  Cantidad
-                  <input
-                    type="number"
-                    name="consumeQty"
-                    min="1"
-                    [ngModel]="consumeQty()"
-                    (ngModelChange)="consumeQty.set(+$event)"
-                  />
+                  {{ i18n.tx('Cantidad', 'Quantity') }}
+                  <input type="number" name="consumeQty" min="1" [ngModel]="consumeQty()" (ngModelChange)="consumeQty.set(+$event)" />
                 </label>
                 <button type="submit" class="btn btn-sm" [disabled]="busyKey() === 'consume'">
-                  {{ busyKey() === 'consume' ? 'Cargando…' : 'Cargar a la cuenta' }}
+                  {{ busyKey() === 'consume' ? i18n.tx('Cargando…', 'Charging…') : i18n.tx('Cargar a la cuenta', 'Charge to bill') }}
                 </button>
               </form>
 
               @if (charges(); as ch) {
-                <h3>Cargos de esta estadía</h3>
+                <h3>{{ i18n.tx('Cargos de esta estadía', 'Stay charges') }}</h3>
                 @if (ch.consumptions.length === 0) {
-                  <p class="muted">Aún no hay consumos registrados.</p>
+                  <p class="muted">{{ i18n.tx('Aún no hay consumos registrados.', 'No charges recorded yet.') }}</p>
                 } @else {
                   @for (c of ch.consumptions; track c.id) {
                     <div class="charge-line">
@@ -179,14 +140,14 @@
                     </div>
                   }
                   <div class="charge-total">
-                    <span>Total minibar</span>
+                    <span>{{ i18n.tx('Total minibar', 'Minibar total') }}</span>
                     <strong>{{ cop(ch.total) }}</strong>
                   </div>
                 }
               }
             } @else {
               <p class="muted">
-                Esta habitación no tiene una estadía en curso. Realiza el check-in en Recepción para cargar consumos del minibar.
+                {{ i18n.tx('Esta habitación no tiene una estadía en curso. Realiza el check-in en Recepción para cargar consumos del minibar.', 'This room has no active stay. Complete check-in at Front Desk to charge minibar items.') }}
               </p>
             }
           }
@@ -196,33 +157,24 @@
     }
   } @else if (tab() === 'ALERTS') {
     @if (alerts().length === 0) {
-      <p class="empty card">No hay alertas de existencias bajas.</p>
+      <p class="empty card">{{ i18n.tx('No hay alertas de existencias bajas.', 'No low-stock alerts.') }}</p>
     } @else {
       <div class="grid">
         @for (alert of alerts(); track alert.roomId + ':' + alert.itemId) {
           <article class="card alert-card">
             <header class="alert-head">
               <div>
-                <span class="eyebrow">Hab. {{ alert.roomNumber }}</span>
-                <h2>{{ alert.itemName }}</h2>
+                <span class="eyebrow">{{ i18n.tx('Hab.', 'Room') }} {{ alert.roomNumber }}</span>
+                <h2>{{ i18n.translateText(alert.itemName) }}</h2>
               </div>
-              <span class="badge badge-warn">{{ alert.quantity }} / mín. {{ alert.minStock }}</span>
+              <span class="badge badge-warn">{{ alert.quantity }} / {{ i18n.tx('mín.', 'min.') }} {{ alert.minStock }}</span>
             </header>
             <div class="row-actions">
-              <button
-                type="button"
-                class="btn btn-sm"
-                (click)="restockItem(alert.roomId, alert.itemId, 2)"
-                [disabled]="busyKey() === 'restock:' + alert.roomId + ':' + alert.itemId"
-              >
-                Reponer +2
+              <button type="button" class="btn btn-sm" (click)="restockItem(alert.roomId, alert.itemId, 2)" [disabled]="busyKey() === 'restock:' + alert.roomId + ':' + alert.itemId">
+                {{ i18n.tx('Reponer +2', 'Restock +2') }}
               </button>
-              <button
-                type="button"
-                class="btn-outline btn-sm"
-                (click)="goToRoom(alert.roomId)"
-              >
-                Ver habitación
+              <button type="button" class="btn-outline btn-sm" (click)="goToRoom(alert.roomId)">
+                {{ i18n.tx('Ver habitación', 'View room') }}
               </button>
             </div>
           </article>
@@ -235,57 +187,40 @@
         <article class="card item-card">
           <header class="alert-head">
             <div>
-              <h2>{{ item.name }}</h2>
-              <span class="cat">{{ categoryLabels[item.category] }}</span>
+              <h2>{{ i18n.translateText(item.name) }}</h2>
+              <span class="cat">{{ i18n.translateText(categoryLabels[item.category]) }}</span>
             </div>
             @if (item.unitPrice > 0) {
               <strong>{{ cop(item.unitPrice) }}</strong>
             }
           </header>
           <p class="muted">
-            Dotación inicial: {{ item.defaultStock }} · Stock mínimo: {{ item.minStock }}
+            {{ i18n.tx('Dotación inicial:', 'Default stock:') }} {{ item.defaultStock }} · {{ i18n.tx('Stock mínimo:', 'Min stock:') }} {{ item.minStock }}
           </p>
 
           @if (editingItemId() === item.id) {
             <form class="edit-form" (ngSubmit)="saveItem(item)">
               <label>
-                Stock mínimo
-                <input
-                  type="number"
-                  name="editMinStock"
-                  min="0"
-                  [ngModel]="editMinStock()"
-                  (ngModelChange)="editMinStock.set(+$event)"
-                />
+                {{ i18n.tx('Stock mínimo', 'Min stock') }}
+                <input type="number" name="editMinStock" min="0" [ngModel]="editMinStock()" (ngModelChange)="editMinStock.set(+$event)" />
               </label>
               <label>
-                Precio unitario (COP)
-                <input
-                  type="number"
-                  name="editUnitPrice"
-                  min="0"
-                  step="500"
-                  [ngModel]="editUnitPrice()"
-                  (ngModelChange)="editUnitPrice.set(+$event)"
-                />
+                {{ i18n.tx('Precio unitario (COP)', 'Unit price (COP)') }}
+                <input type="number" name="editUnitPrice" min="0" step="500" [ngModel]="editUnitPrice()" (ngModelChange)="editUnitPrice.set(+$event)" />
               </label>
               <div class="row-actions">
-                <button
-                  type="submit"
-                  class="btn btn-sm"
-                  [disabled]="busyKey() === 'item:' + item.id"
-                >
-                  Guardar
+                <button type="submit" class="btn btn-sm" [disabled]="busyKey() === 'item:' + item.id">
+                  {{ i18n.tx('Guardar', 'Save') }}
                 </button>
                 <button type="button" class="btn-outline btn-sm" (click)="cancelEditItem()">
-                  Cancelar
+                  {{ i18n.tx('Cancelar', 'Cancel') }}
                 </button>
               </div>
             </form>
           } @else {
             <div class="row-actions">
               <button type="button" class="btn-outline btn-sm" (click)="startEditItem(item)">
-                Ajustar stock / precio
+                {{ i18n.tx('Ajustar stock / precio', 'Adjust stock / price') }}
               </button>
             </div>
           }

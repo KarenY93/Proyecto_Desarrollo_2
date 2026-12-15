@@ -3,6 +3,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { PushNotificationsService } from '../../core/notifications/push-notifications.service';
+import { I18nService } from '../../core/i18n/i18n.service';
 import {
   RESERVATION_STATUS_LABELS,
   Reservation,
@@ -28,6 +29,7 @@ export type ReceptionFilter = 'ACTIVAS' | ReservationStatus | 'TODAS';
 export class ReceptionPageComponent implements OnInit {
   private readonly api = inject(ReceptionApiService);
   private readonly push = inject(PushNotificationsService);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly cop = formatCop;
   protected readonly reservationLabels = RESERVATION_STATUS_LABELS;

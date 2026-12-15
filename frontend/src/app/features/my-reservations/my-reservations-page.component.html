@@ -1,15 +1,15 @@
 <section class="my-res">
   <header class="head">
     <div>
-      <h1>Mis reservas</h1>
-      <p class="muted">Consulta una reserva con su código y el correo con el que la hiciste, o revisa aquí las que hiciste desde este dispositivo. Puedes cancelar sin cargo hasta 48 h antes.</p>
+      <h1>{{ i18n.tx('Mis reservas', 'My bookings') }}</h1>
+      <p class="muted">{{ i18n.tx('Consulta una reserva con su código y el correo con el que la hiciste, o revisa aquí las que hiciste desde este dispositivo. Puedes cancelar sin cargo hasta 48 h antes.', 'Look up a booking with its code and email, or review bookings made from this device. Free cancellation up to 48 hours before check-in.') }}</p>
     </div>
-    <a routerLink="/booking" class="btn">Nueva reserva</a>
+    <a routerLink="/booking" class="btn">{{ i18n.tx('Nueva reserva', 'New booking') }}</a>
   </header>
 
   <form class="card filters" (ngSubmit)="search()" novalidate>
     <label class="field">
-      <span>Correo de la reserva (para buscar por código)</span>
+      <span>{{ i18n.tx('Correo de la reserva (para buscar por código)', 'Booking email (to search by code)') }}</span>
       <input
         type="email"
         name="guestEmail"
@@ -20,7 +20,7 @@
     </label>
 
     <label class="field">
-      <span>Código único</span>
+      <span>{{ i18n.tx('Código único', 'Unique code') }}</span>
       <input
         type="search"
         name="code"
@@ -31,25 +31,25 @@
     </label>
 
     <label class="field">
-      <span>Estado</span>
+      <span>{{ i18n.tx('Estado', 'Status') }}</span>
       <select
         name="status"
         [ngModel]="statusFilter()"
         (ngModelChange)="onStatusChange($event)"
       >
-        <option value="">Todos</option>
-        <option value="PENDIENTE">Pendiente</option>
-        <option value="CONFIRMADA">Confirmada</option>
-        <option value="EN_CURSO">En curso</option>
-        <option value="FINALIZADA">Finalizada</option>
-        <option value="CANCELADA">Cancelada</option>
+        <option value="">{{ i18n.tx('Todos', 'All') }}</option>
+        <option value="PENDIENTE">{{ i18n.tx('Pendiente', 'Pending') }}</option>
+        <option value="CONFIRMADA">{{ i18n.tx('Confirmada', 'Confirmed') }}</option>
+        <option value="EN_CURSO">{{ i18n.tx('En curso', 'In progress') }}</option>
+        <option value="FINALIZADA">{{ i18n.tx('Finalizada', 'Completed') }}</option>
+        <option value="CANCELADA">{{ i18n.tx('Cancelada', 'Cancelled') }}</option>
       </select>
     </label>
 
     <div class="filter-actions">
-      <button type="submit" class="btn">Buscar</button>
+      <button type="submit" class="btn">{{ i18n.tx('Buscar', 'Search') }}</button>
       @if (emailFilter() || codeFilter() || statusFilter()) {
-        <button type="button" class="btn secondary" (click)="clearFilters()">Limpiar</button>
+        <button type="button" class="btn secondary" (click)="clearFilters()">{{ i18n.tx('Limpiar', 'Clear') }}</button>
       }
     </div>
   </form>
@@ -65,16 +65,16 @@
   }
 
   @if (loading()) {
-    <p class="card empty" role="status">Cargando tus reservas…</p>
+    <p class="card empty" role="status">{{ i18n.tx('Cargando tus reservas…', 'Loading your bookings…') }}</p>
   } @else if (!hasCriteria()) {
     <div class="card empty">
-      <p>Escribe el código de tu reserva (<code>HB-...</code>) y el correo con el que reservaste para consultarla.</p>
-      <a routerLink="/catalog" class="btn">Explorar habitaciones</a>
+      <p>{{ i18n.tx('Escribe el código de tu reserva (HB-...) y el correo con el que reservaste para consultarla.', 'Enter your booking code (HB-...) and email address to look it up.') }}</p>
+      <a routerLink="/catalog" class="btn">{{ i18n.tx('Explorar habitaciones', 'Browse rooms') }}</a>
     </div>
   } @else if (searched() && reservations().length === 0 && !error()) {
     <div class="card empty">
-      <p>No encontramos reservas que coincidan con tu búsqueda.</p>
-      <a routerLink="/booking" class="btn">Crear una reserva</a>
+      <p>{{ i18n.tx('No encontramos reservas que coincidan con tu búsqueda.', 'No bookings match your search.') }}</p>
+      <a routerLink="/booking" class="btn">{{ i18n.tx('Crear una reserva', 'Create a booking') }}</a>
     </div>
   } @else {
     <div class="res-list">
@@ -86,20 +86,20 @@
               <span class="room-tag">{{ roomLabel(res.roomId) }}</span>
             </div>
             <span class="status-badge" [attr.data-status]="res.status">
-              {{ statusLabels[res.status] }}
+              {{ i18n.translateText(statusLabels[res.status]) }}
             </span>
           </div>
 
           <div class="res-body">
             <div class="res-info">
-              <p><strong>Huésped:</strong> {{ res.guestName }} ({{ res.guestEmail }})</p>
-              <p><strong>Estadía:</strong> {{ res.checkIn }} → {{ res.checkOut }} ({{ res.nights }} {{ res.nights === 1 ? 'noche' : 'noches' }} · {{ res.guests }} {{ res.guests === 1 ? 'persona' : 'personas' }})</p>
+              <p><strong>{{ i18n.tx('Huésped:', 'Guest:') }}</strong> {{ res.guestName }} ({{ res.guestEmail }})</p>
+              <p><strong>{{ i18n.tx('Estadía:', 'Stay:') }}</strong> {{ res.checkIn }} → {{ res.checkOut }} ({{ res.nights }} {{ res.nights === 1 ? i18n.tx('noche', 'night') : i18n.tx('noches', 'nights') }} · {{ res.guests }} {{ res.guests === 1 ? i18n.tx('persona', 'guest') : i18n.tx('personas', 'guests') }})</p>
             </div>
 
             <div class="res-totals">
-              <span>Base: {{ cop(res.baseRate * res.nights) }}</span>
+              <span>{{ i18n.tx('Base:', 'Base:') }} {{ cop(res.baseRate * res.nights) }}</span>
               @if (res.highSeasonSurcharge > 0) {
-                <span class="surcharge">Temp. alta: +{{ cop(res.highSeasonSurcharge) }}</span>
+                <span class="surcharge">{{ i18n.tx('Temp. alta:', 'High season:') }} +{{ cop(res.highSeasonSurcharge) }}</span>
               }
               <strong class="total">Total: {{ cop(res.totalAmount) }}</strong>
             </div>
@@ -108,21 +108,21 @@
           @if (res.status === 'CANCELADA') {
             <p class="cancel-note">
               @if (res.cancellationFee > 0) {
-                Cargo por cancelación tardía: {{ cop(res.cancellationFee) }}
+                {{ i18n.tx('Cargo por cancelación tardía:', 'Late cancellation fee:') }} {{ cop(res.cancellationFee) }}
               } @else {
-                Cancelada sin cargo.
+                {{ i18n.tx('Cancelada sin cargo.', 'Cancelled free of charge.') }}
               }
             </p>
           }
 
           @if (canCancel(res)) {
             @if (confirmCancelId() === res.id) {
-              <div class="confirm-box" role="region" aria-label="Confirmar cancelación">
+              <div class="confirm-box" role="region" [attr.aria-label]="i18n.tx('Confirmar cancelación', 'Confirm cancellation')">
                 <p>
                   @if (estimatedFee(res) === 0) {
-                    Cancelación gratuita (faltan al menos 48 horas para el check-in).
+                    {{ i18n.tx('Cancelación gratuita (faltan al menos 48 horas para el check-in).', 'Free cancellation (at least 48 hours before check-in).') }}
                   } @else {
-                    Faltan menos de 48 horas para el check-in. Aplicará un cargo de <strong>{{ cop(estimatedFee(res)) }}</strong>.
+                    {{ i18n.tx('Faltan menos de 48 horas para el check-in. Aplicará un cargo de', 'Less than 48 hours before check-in. A fee will apply:') }} <strong>{{ cop(estimatedFee(res)) }}</strong>.
                   }
                 </p>
                 <div class="confirm-actions">
@@ -132,7 +132,7 @@
                     [disabled]="cancellingId() === res.id"
                     (click)="confirmCancel(res)"
                   >
-                    {{ cancellingId() === res.id ? 'Cancelando…' : 'Confirmar cancelación' }}
+                    {{ cancellingId() === res.id ? i18n.tx('Cancelando…', 'Cancelling…') : i18n.tx('Confirmar cancelación', 'Confirm cancellation') }}
                   </button>
                   <button
                     type="button"
@@ -140,14 +140,14 @@
                     [disabled]="cancellingId() === res.id"
                     (click)="dismissCancel()"
                   >
-                    Mantener reserva
+                    {{ i18n.tx('Mantener reserva', 'Keep booking') }}
                   </button>
                 </div>
               </div>
             } @else {
               <div class="res-actions">
                 <button type="button" class="btn secondary" (click)="askCancel(res)">
-                  Cancelar reserva
+                  {{ i18n.tx('Cancelar reserva', 'Cancel booking') }}
                 </button>
               </div>
             }

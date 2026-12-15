@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { RoomTypeItem, formatCop } from '../catalog/catalog.models';
 import { RoomsApiService } from './rooms-api.service';
 import {
@@ -23,6 +24,7 @@ export type RoomsSection = 'ROOMS' | 'TYPES';
 })
 export class RoomsPageComponent implements OnInit {
   private readonly api = inject(RoomsApiService);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly cop = formatCop;
   protected readonly statuses = ROOM_STATUSES;

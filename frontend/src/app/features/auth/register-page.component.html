@@ -1,33 +1,33 @@
 <section class="login">
   <div class="panel card">
-    <h1>Crear cuenta</h1>
+    <h1>{{ i18n.tx('Crear cuenta', 'Create account') }}</h1>
     <form (ngSubmit)="submit()" novalidate>
       <label class="field">
-        <span class="label">Nombre completo</span>
+        <span class="label">{{ i18n.tx('Nombre completo', 'Full name') }}</span>
         <input
           name="fullName"
           type="text"
           autocomplete="name"
-          placeholder="Ej. Camila Rojas"
+          [placeholder]="i18n.tx('Ej. Camila Rojas', 'e.g. Camila Rojas')"
           [(ngModel)]="fullName"
           required
         />
       </label>
 
       <label class="field">
-        <span class="label">Usuario</span>
+        <span class="label">{{ i18n.tx('Usuario', 'Username') }}</span>
         <input
           name="username"
           type="text"
           autocomplete="username"
-          placeholder="Ej. camila"
+          [placeholder]="i18n.tx('Ej. camila', 'e.g. camila')"
           [(ngModel)]="username"
           required
         />
       </label>
 
       <label class="field">
-        <span class="label">Correo electrónico</span>
+        <span class="label">{{ i18n.tx('Correo electrónico', 'Email address') }}</span>
         <input
           name="email"
           type="email"
@@ -39,13 +39,13 @@
       </label>
 
       <label class="field">
-        <span class="label">Contraseña</span>
+        <span class="label">{{ i18n.tx('Contraseña', 'Password') }}</span>
         <span class="password">
           <input
             name="password"
             [type]="showPassword() ? 'text' : 'password'"
             autocomplete="new-password"
-            placeholder="Mínimo 6 caracteres"
+            [placeholder]="i18n.tx('Mínimo 6 caracteres', 'At least 6 characters')"
             [(ngModel)]="password"
             required
           />
@@ -53,7 +53,7 @@
             type="button"
             class="eye"
             (click)="showPassword.set(!showPassword())"
-            [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            [attr.aria-label]="showPassword() ? i18n.tx('Ocultar contraseña', 'Hide password') : i18n.tx('Mostrar contraseña', 'Show password')"
           >
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
           </button>
@@ -61,7 +61,7 @@
       </label>
 
       <label class="field">
-        <span class="label">Confirmar contraseña</span>
+        <span class="label">{{ i18n.tx('Confirmar contraseña', 'Confirm password') }}</span>
         <input
           name="confirmPassword"
           [type]="showPassword() ? 'text' : 'password'"
@@ -72,7 +72,7 @@
       </label>
 
       <label class="field">
-        <span class="label">Código de invitación (opcional, solo personal)</span>
+        <span class="label">{{ i18n.tx('Código de invitación (opcional, solo personal)', 'Invite code (optional, staff only)') }}</span>
         <input
           name="inviteCode"
           type="text"
@@ -86,21 +86,21 @@
       }
 
       <button class="btn submit" type="submit" [disabled]="loading()">
-        {{ loading() ? 'Creando cuenta…' : 'Registrarme' }}
+        {{ loading() ? i18n.tx('Creando cuenta…', 'Creating account…') : i18n.tx('Registrarme', 'Sign up') }}
       </button>
     </form>
 
     <div class="extra">
-      <a routerLink="/login">¿Ya tienes cuenta? Inicia sesión</a>
+      <a routerLink="/login">{{ i18n.tx('¿Ya tienes cuenta? Inicia sesión', 'Already have an account? Sign in') }}</a>
     </div>
   </div>
 
   <div
     class="hero"
     role="img"
-    aria-label="Vista aérea al atardecer del Hotel Bahía frente al mar y su piscina infinita"
+    [attr.aria-label]="i18n.tx('Vista aérea al atardecer del Hotel Bahía frente al mar y su piscina infinita', 'Aerial sunset view of Hotel Bahía facing the ocean and its infinity pool')"
     style="background-image: linear-gradient(to top, rgb(18 59 74 / 75%), rgb(18 59 74 / 15%) 55%), url('images/hotel-hero.webp')"
   >
-    <p class="hero-text">Reserva en minutos con tu cuenta de Hotel Bahía.</p>
+    <p class="hero-text">{{ i18n.tx('Reserva en minutos con tu cuenta de Hotel Bahía.', 'Book in minutes with your Hotel Bahía account.') }}</p>
   </div>
 </section>

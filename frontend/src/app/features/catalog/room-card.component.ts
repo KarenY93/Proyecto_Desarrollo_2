@@ -1,4 +1,5 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { RoomImageComponent } from '../../shared/room-image.component';
 import { RoomTypeItem, formatCop } from './catalog.models';
 
@@ -20,11 +21,11 @@ import { RoomTypeItem, formatCop } from './catalog.models';
         <strong class="name">{{ room().name }}</strong>
         <strong class="price">{{ cop(room().baseRate) }}</strong>
       </span>
-      <span class="desc">{{ room().description }}</span>
+      <span class="desc">{{ i18n.translateText(room().description) }}</span>
       <span class="meta">
-        Hasta {{ room().capacity }} personas
+        {{ i18n.tx('Hasta', 'Up to') }} {{ room().capacity }} {{ i18n.tx('personas', 'guests') }}
         @if (room().availableRooms !== undefined) {
-          · {{ room().availableRooms }} disponible{{ room().availableRooms === 1 ? '' : 's' }}
+          · {{ room().availableRooms }} {{ i18n.tx('disponible', 'available') }}{{ i18n.lang() === 'es' && room().availableRooms !== 1 ? 's' : '' }}
         }
       </span>
     </button>
@@ -87,6 +88,7 @@ import { RoomTypeItem, formatCop } from './catalog.models';
   `,
 })
 export class RoomCardComponent {
+  protected readonly i18n = inject(I18nService);
   readonly room = input.required<RoomTypeItem>();
   readonly selected = input(false);
   readonly picked = output<RoomTypeItem>();

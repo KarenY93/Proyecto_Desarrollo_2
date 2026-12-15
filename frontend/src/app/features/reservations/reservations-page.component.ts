@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { I18nService } from '../../core/i18n/i18n.service';
 import {
   AvailabilityApiService,
   AvailableRoom,
@@ -24,6 +25,7 @@ export class ReservationsPageComponent implements OnInit {
   private readonly reservationsApi = inject(ReservationsApiService);
   private readonly availabilityApi = inject(AvailabilityApiService);
   private readonly route = inject(ActivatedRoute);
+  protected readonly i18n = inject(I18nService);
 
   // Booking form state
   checkIn = signal<string>(this.offsetIsoDate(3));

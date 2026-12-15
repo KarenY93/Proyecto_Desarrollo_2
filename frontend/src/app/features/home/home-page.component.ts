@@ -1,13 +1,15 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslatePipe } from '../../core/i18n/t.pipe';
 import { ImageCarouselComponent } from '../../shared/image-carousel.component';
 import { CatalogApiService } from '../catalog/catalog-api.service';
 import { RoomTypeItem } from '../catalog/catalog.models';
 import { RoomCardComponent } from '../catalog/room-card.component';
+import { DestinationPanelComponent } from './destination-panel.component';
 
 @Component({
   selector: 'app-home-page',
-  imports: [ImageCarouselComponent, RoomCardComponent],
+  imports: [ImageCarouselComponent, RoomCardComponent, TranslatePipe, DestinationPanelComponent],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.css',
 })

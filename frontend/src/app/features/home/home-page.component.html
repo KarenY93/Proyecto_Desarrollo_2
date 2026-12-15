@@ -4,23 +4,16 @@
       <app-image-carousel [slides]="slides()" />
     </div>
     <div class="text">
-      <h1>Bienvenidos a Hotel Bahía</h1>
-      <h2>Tu descanso comienza aquí</h2>
-      <p>
-        Frente al mar, Hotel Bahía ofrece habitaciones cómodas, atención cercana
-        y todo lo necesario para una estadía tranquila, ya sea por trabajo o en
-        familia.
-      </p>
-      <p>
-        Consulta nuestras habitaciones, revisa la disponibilidad para tus fechas
-        y reserva en pocos pasos.
-      </p>
+      <h1>{{ 'home.title' | t }}</h1>
+      <h2>{{ 'home.subtitle' | t }}</h2>
+      <p>{{ 'home.p1' | t }}</p>
+      <p>{{ 'home.p2' | t }}</p>
     </div>
   </section>
 
   @if (featured().length) {
     <section class="featured">
-      <h2>Habitaciones destacadas</h2>
+      <h2>{{ 'home.featured' | t }}</h2>
       <div class="cards">
         @for (room of featured(); track room.id) {
           <app-room-card [room]="room" (picked)="openInCatalog($event)" />
@@ -28,4 +21,6 @@
       </div>
     </section>
   }
+
+  <app-destination-panel />
 </div>
