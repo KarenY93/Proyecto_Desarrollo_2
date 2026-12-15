@@ -1,4 +1,3 @@
-import { Component } from '@angular/core';
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SeoService } from './core/seo.service';
