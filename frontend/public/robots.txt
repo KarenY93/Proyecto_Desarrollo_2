@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Allow: /catalog
+Allow: /offers
+Disallow: /reception
+Disallow: /rooms
+Disallow: /inventory
+Disallow: /reports
+Disallow: /users
+Disallow: /my-reservations
+
+Sitemap: https://xxargeldarkxx.github.io/Hotel_Bahia/sitemap.xml
