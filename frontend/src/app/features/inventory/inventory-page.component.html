@@ -74,8 +74,8 @@
             @for (line of sup.lines; track line.itemId) {
               <div class="stock-row" [class.low]="line.lowStock">
                 <div>
-                  <strong>{{ line.name }}</strong>
-                  <span class="cat">{{ categoryLabels[line.category] }}</span>
+                  <strong>{{ i18n.translateText(line.name) }}</strong>
+                  <span class="cat">{{ i18n.translateText(categoryLabels[line.category]) }}</span>
                   <p class="muted">
                     Stock: <strong>{{ line.quantity }}</strong> · {{ i18n.tx('Mínimo:', 'Min:') }} {{ line.minStock }}
                     @if (line.unitPrice > 0) {
@@ -165,7 +165,7 @@
             <header class="alert-head">
               <div>
                 <span class="eyebrow">{{ i18n.tx('Hab.', 'Room') }} {{ alert.roomNumber }}</span>
-                <h2>{{ alert.itemName }}</h2>
+                <h2>{{ i18n.translateText(alert.itemName) }}</h2>
               </div>
               <span class="badge badge-warn">{{ alert.quantity }} / {{ i18n.tx('mín.', 'min.') }} {{ alert.minStock }}</span>
             </header>
@@ -187,8 +187,8 @@
         <article class="card item-card">
           <header class="alert-head">
             <div>
-              <h2>{{ item.name }}</h2>
-              <span class="cat">{{ categoryLabels[item.category] }}</span>
+              <h2>{{ i18n.translateText(item.name) }}</h2>
+              <span class="cat">{{ i18n.translateText(categoryLabels[item.category]) }}</span>
             </div>
             @if (item.unitPrice > 0) {
               <strong>{{ cop(item.unitPrice) }}</strong>

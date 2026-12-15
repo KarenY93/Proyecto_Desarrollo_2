@@ -108,14 +108,14 @@
                 <span class="room-number">{{ i18n.tx('Hab.', 'Room') }} {{ room.number }}</span>
                 <span class="room-type-badge">{{ room.roomType.name }}</span>
               </div>
-              <p class="room-desc">{{ room.roomType.description }}</p>
+              <p class="room-desc">{{ i18n.translateText(room.roomType.description) }}</p>
               <div class="room-specs">
                 <span>{{ i18n.tx('Piso', 'Floor') }} {{ room.floor }}</span>
                 <span>{{ i18n.tx('Capacidad:', 'Capacity:') }} {{ room.roomType.capacity }} {{ i18n.tx('pers.', 'guests') }}</span>
               </div>
               <div class="amenities">
                 @for (amenity of room.roomType.amenities; track amenity) {
-                  <span class="amenity-chip">{{ amenity }}</span>
+                  <span class="amenity-chip">{{ i18n.translateText(amenity) }}</span>
                 }
               </div>
               <div class="room-card-footer">

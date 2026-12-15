@@ -86,7 +86,7 @@
               <span class="room-tag">{{ roomLabel(res.roomId) }}</span>
             </div>
             <span class="status-badge" [attr.data-status]="res.status">
-              {{ statusLabels[res.status] }}
+              {{ i18n.translateText(statusLabels[res.status]) }}
             </span>
           </div>
 

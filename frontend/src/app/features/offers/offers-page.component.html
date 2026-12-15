@@ -29,7 +29,7 @@
         [class.active]="filter() === cat"
         (click)="setFilter(cat)"
       >
-        {{ categoryLabels[cat] }}
+        {{ i18n.translateText(categoryLabels[cat]) }}
       </button>
     }
   </div>
@@ -39,13 +39,13 @@
       <article class="offer-card card">
         <header class="offer-head">
           <div>
-            <span class="cat">{{ categoryLabels[offer.category] }}</span>
-            <h2>{{ offer.title }}</h2>
+            <span class="cat">{{ i18n.translateText(categoryLabels[offer.category]) }}</span>
+            <h2>{{ i18n.translateText(offer.title) }}</h2>
           </div>
           <span class="discount">{{ offer.badge }}</span>
         </header>
 
-        <p class="subtitle">{{ offer.subtitle }}</p>
+        <p class="subtitle">{{ i18n.translateText(offer.subtitle) }}</p>
 
         <div class="pricing">
           <span class="room-tag">{{ roomTypeName(offer) }} · {{ i18n.tx('mín.', 'min.') }} {{ offer.minNights }} {{ i18n.tx('noche(s)', 'night(s)') }}</span>
@@ -58,11 +58,11 @@
 
         <ul class="perks">
           @for (perk of offer.perks; track perk) {
-            <li>{{ perk }}</li>
+            <li>{{ i18n.translateText(perk) }}</li>
           }
         </ul>
 
-        <p class="validity">{{ offer.validUntil }}</p>
+        <p class="validity">{{ i18n.translateText(offer.validUntil) }}</p>
 
         <div class="code-row">
           <span class="code-pill">{{ i18n.tx('Código:', 'Code:') }} <strong>{{ offer.promoCode }}</strong></span>

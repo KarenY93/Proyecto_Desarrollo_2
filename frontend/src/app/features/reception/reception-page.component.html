@@ -84,7 +84,7 @@
                 <p class="muted">{{ res.guestEmail }} · {{ res.guests }} {{ i18n.tx('huésped(es)', 'guest(s)') }}</p>
               </div>
               <span class="badge" [attr.data-status]="res.status">
-                {{ reservationLabels[res.status] }}
+                {{ i18n.translateText(reservationLabels[res.status]) }}
               </span>
             </header>
 
@@ -95,7 +95,7 @@
                   {{ roomLabel(res.roomId) }}
                   @if (roomStatus(res.roomId); as rStatus) {
                     <span class="room-pill" [attr.data-room]="rStatus">
-                      {{ roomStatusLabels[rStatus] }}
+                      {{ i18n.translateText(roomStatusLabels[rStatus]) }}
                     </span>
                   }
                 </dd>

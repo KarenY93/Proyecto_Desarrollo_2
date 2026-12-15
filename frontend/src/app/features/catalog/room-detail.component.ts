@@ -17,7 +17,7 @@ import { RoomTypeItem, formatCop } from './catalog.models';
         <h3>{{ room().name }}</h3>
         <strong>{{ cop(room().baseRate) }} <small>{{ i18n.tx('/ noche', '/ night') }}</small></strong>
       </div>
-      <p>{{ room().description }}</p>
+      <p>{{ i18n.translateText(room().description) }}</p>
       <p class="capacity">{{ i18n.tx('Capacidad: hasta', 'Capacity: up to') }} {{ room().capacity }} {{ i18n.tx('personas', 'guests') }}</p>
       @if (room().availableRooms !== undefined) {
         <p class="capacity">
@@ -27,7 +27,7 @@ import { RoomTypeItem, formatCop } from './catalog.models';
       @if (room().amenities.length) {
         <ul class="amenities">
           @for (a of room().amenities; track a) {
-            <li>{{ a }}</li>
+            <li>{{ i18n.translateText(a) }}</li>
           }
         </ul>
       }

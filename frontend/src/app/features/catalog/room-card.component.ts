@@ -21,7 +21,7 @@ import { RoomTypeItem, formatCop } from './catalog.models';
         <strong class="name">{{ room().name }}</strong>
         <strong class="price">{{ cop(room().baseRate) }}</strong>
       </span>
-      <span class="desc">{{ room().description }}</span>
+      <span class="desc">{{ i18n.translateText(room().description) }}</span>
       <span class="meta">
         {{ i18n.tx('Hasta', 'Up to') }} {{ room().capacity }} {{ i18n.tx('personas', 'guests') }}
         @if (room().availableRooms !== undefined) {
