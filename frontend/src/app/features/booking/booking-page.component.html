@@ -1,20 +1,20 @@
 <section class="booking">
-  <h1>Nueva reserva</h1>
+  <h1>{{ i18n.tx('Nueva reserva', 'New booking') }}</h1>
 
   @if (stage() === 'dates') {
     <form class="searchbar card" (ngSubmit)="search()" novalidate>
       <input
         type="search"
         name="q"
-        placeholder="Buscar habitación"
-        aria-label="Buscar tipo de habitación"
+        [placeholder]="i18n.tx('Buscar habitación', 'Search room')"
+        [attr.aria-label]="i18n.tx('Buscar tipo de habitación', 'Search room type')"
         [ngModel]="searchText()"
         (ngModelChange)="searchText.set($event)"
       />
-      <button type="submit" class="btn">Buscar</button>
+      <button type="submit" class="btn">{{ i18n.tx('Buscar', 'Search') }}</button>
     </form>
 
-    <div class="types" role="group" aria-label="Tipos de habitación">
+    <div class="types" role="group" [attr.aria-label]="i18n.tx('Tipos de habitación', 'Room types')">
       @for (t of filteredTypes(); track t.id) {
         <button
           type="button"
@@ -26,14 +26,14 @@
           {{ t.name }}
         </button>
       } @empty {
-        <span class="muted">No hay tipos que coincidan.</span>
+        <span class="muted">{{ i18n.tx('No hay tipos que coincidan.', 'No matching room types.') }}</span>
       }
     </div>
   }
 
-  <div class="stepbar" aria-label="Progreso de la reserva">
+  <div class="stepbar" [attr.aria-label]="i18n.tx('Progreso de la reserva', 'Booking progress')">
     <strong class="current-type">
-      {{ selectedType() ? 'Habitación ' + selectedType()!.name : 'Elige un tipo de habitación' }}
+      {{ selectedType() ? i18n.tx('Habitación ', 'Room ') + selectedType()!.name : i18n.tx('Elige un tipo de habitación', 'Choose a room type') }}
     </strong>
     <ol class="steps">
       @for (s of steps(); track s.label) {
@@ -48,17 +48,17 @@
   @if (stage() === 'dates') {
     <div class="layout">
       <aside class="panel">
-        <h2>Seleccionar días</h2>
+        <h2>{{ i18n.tx('Seleccionar días', 'Select dates') }}</h2>
         <label class="field">
-          <span>Entrada</span>
+          <span>{{ i18n.tx('Entrada', 'Check-in') }}</span>
           <input type="date" name="checkIn" [min]="today" [ngModel]="checkIn()" (ngModelChange)="onCheckInInput($event)" />
         </label>
         <label class="field">
-          <span>Salida</span>
+          <span>{{ i18n.tx('Salida', 'Check-out') }}</span>
           <input type="date" name="checkOut" [min]="checkIn() ? nextDay(checkIn(), 1) : today" [ngModel]="checkOut()" (ngModelChange)="onCheckOutInput($event)" />
         </label>
         <label class="field inline">
-          <span>Adultos</span>
+          <span>{{ i18n.tx('Adultos', 'Adults') }}</span>
           <select name="adults" [ngModel]="adults()" (ngModelChange)="adults.set($event)">
             @for (n of counts; track n) {
               <option [ngValue]="n">{{ n }}</option>
@@ -66,7 +66,7 @@
           </select>
         </label>
         <label class="field inline">
-          <span>Niños</span>
+          <span>{{ i18n.tx('Niños', 'Children') }}</span>
           <select name="children" [ngModel]="children()" (ngModelChange)="children.set($event)">
             <option [ngValue]="0">0</option>
             @for (n of counts; track n) {
@@ -74,14 +74,14 @@
             }
           </select>
         </label>
-        <button type="button" class="btn dark" (click)="reset()">Cancelar reservación</button>
+        <button type="button" class="btn dark" (click)="reset()">{{ i18n.tx('Cancelar reservación', 'Cancel booking') }}</button>
       </aside>
 
       <div class="calendars">
         <div class="nav">
-          <button type="button" class="arrow" (click)="shiftMonths(-1)" [disabled]="!canGoBack()" aria-label="Meses anteriores">‹</button>
+          <button type="button" class="arrow" (click)="shiftMonths(-1)" [disabled]="!canGoBack()" [attr.aria-label]="i18n.tx('Meses anteriores', 'Previous months')">‹</button>
           <span class="range" aria-live="polite">{{ rangeLabel() }}</span>
-          <button type="button" class="arrow" (click)="shiftMonths(1)" aria-label="Meses siguientes">›</button>
+          <button type="button" class="arrow" (click)="shiftMonths(1)" [attr.aria-label]="i18n.tx('Meses siguientes', 'Next months')">›</button>
         </div>
         <div class="months">
           @for (m of months(); track m.year * 100 + m.month) {
@@ -98,8 +98,8 @@
         </div>
 
         <div class="legend">
-          <span><i class="dot"></i> Sin habitaciones libres</span>
-          <span><i class="swatch"></i> Seleccionado</span>
+          <span><i class="dot"></i> {{ i18n.tx('Sin habitaciones libres', 'No rooms available') }}</span>
+          <span><i class="swatch"></i> {{ i18n.tx('Seleccionado', 'Selected') }}</span>
         </div>
 
         @if (message()) {
@@ -111,7 +111,7 @@
 
         <div class="actions">
           <button type="button" class="btn" [disabled]="!canContinue()" (click)="next()">
-            {{ continuing() ? 'Verificando…' : 'Continuar' }}
+            {{ continuing() ? i18n.tx('Verificando…', 'Checking…') : i18n.tx('Continuar', 'Continue') }}
           </button>
         </div>
       </div>
@@ -119,15 +119,15 @@
   } @else if (stage() === 'guest') {
     <div class="stage-grid">
       <form class="card guest-form" (ngSubmit)="proceedToConfirm()" novalidate>
-        <h2>Datos del huésped</h2>
-        <p class="muted intro">Ingresa tus datos de contacto para registrar la reserva y consultar tu código único.</p>
+        <h2>{{ i18n.tx('Datos del huésped', 'Guest details') }}</h2>
+        <p class="muted intro">{{ i18n.tx('Ingresa tus datos de contacto para registrar la reserva y consultar tu código único.', 'Enter your contact details to register the booking and view your unique code.') }}</p>
 
         <label class="field">
-          <span>Nombre completo</span>
+          <span>{{ i18n.tx('Nombre completo', 'Full name') }}</span>
           <input
             type="text"
             name="guestName"
-            placeholder="Ej. Ana Herrera"
+            [placeholder]="i18n.tx('Ej. Ana Herrera', 'e.g. Ana Herrera')"
             [ngModel]="guestName()"
             (ngModelChange)="guestName.set($event)"
             required
@@ -135,7 +135,7 @@
         </label>
 
         <label class="field">
-          <span>Correo electrónico</span>
+          <span>{{ i18n.tx('Correo electrónico', 'Email address') }}</span>
           <input
             type="email"
             name="guestEmail"
@@ -151,20 +151,20 @@
         }
 
         <div class="stage-actions">
-          <button type="button" class="btn secondary" (click)="backToDates()">Volver a fechas</button>
-          <button type="submit" class="btn">Continuar</button>
+          <button type="button" class="btn secondary" (click)="backToDates()">{{ i18n.tx('Volver a fechas', 'Back to dates') }}</button>
+          <button type="submit" class="btn">{{ i18n.tx('Continuar', 'Continue') }}</button>
         </div>
       </form>
 
       @if (quote(); as q) {
         <aside class="card summary-card">
-          <h2>Resumen de estadía</h2>
+          <h2>{{ i18n.tx('Resumen de estadía', 'Stay summary') }}</h2>
           <dl class="summary-list">
-            <div><dt>Habitación</dt><dd>Hab. {{ q.roomNumber }} · {{ q.roomTypeName }}</dd></div>
-            <div><dt>Entrada</dt><dd>{{ q.checkIn }}</dd></div>
-            <div><dt>Salida</dt><dd>{{ q.checkOut }}</dd></div>
-            <div><dt>Huéspedes</dt><dd>{{ guests() }}</dd></div>
-            <div><dt>Total estimado</dt><dd><strong>{{ cop(q.totalAmount) }}</strong></dd></div>
+            <div><dt>{{ i18n.tx('Habitación', 'Room') }}</dt><dd>{{ i18n.tx('Hab.', 'Room') }} {{ q.roomNumber }} · {{ q.roomTypeName }}</dd></div>
+            <div><dt>{{ i18n.tx('Entrada', 'Check-in') }}</dt><dd>{{ q.checkIn }}</dd></div>
+            <div><dt>{{ i18n.tx('Salida', 'Check-out') }}</dt><dd>{{ q.checkOut }}</dd></div>
+            <div><dt>{{ i18n.tx('Huéspedes', 'Guests') }}</dt><dd>{{ guests() }}</dd></div>
+            <div><dt>{{ i18n.tx('Total estimado', 'Estimated total') }}</dt><dd><strong>{{ cop(q.totalAmount) }}</strong></dd></div>
           </dl>
         </aside>
       }
@@ -172,33 +172,33 @@
   } @else if (stage() === 'confirm') {
     @if (quote(); as q) {
       <div class="card confirm-card">
-        <h2>Confirmar reserva</h2>
+        <h2>{{ i18n.tx('Confirmar reserva', 'Confirm booking') }}</h2>
         <div class="confirm-grid">
           <dl class="summary-list">
-            <div><dt>Huésped</dt><dd>{{ guestName().trim() }}</dd></div>
-            <div><dt>Correo</dt><dd>{{ guestEmail().trim() }}</dd></div>
-            <div><dt>Habitación</dt><dd>Hab. {{ q.roomNumber }} · {{ q.roomTypeName }}</dd></div>
-            <div><dt>Fechas</dt><dd>{{ q.checkIn }} → {{ q.checkOut }} ({{ q.nights }} {{ q.nights === 1 ? 'noche' : 'noches' }})</dd></div>
-            <div><dt>Huéspedes</dt><dd>{{ guests() }}</dd></div>
+            <div><dt>{{ i18n.tx('Huésped', 'Guest') }}</dt><dd>{{ guestName().trim() }}</dd></div>
+            <div><dt>{{ i18n.tx('Correo', 'Email') }}</dt><dd>{{ guestEmail().trim() }}</dd></div>
+            <div><dt>{{ i18n.tx('Habitación', 'Room') }}</dt><dd>{{ i18n.tx('Hab.', 'Room') }} {{ q.roomNumber }} · {{ q.roomTypeName }}</dd></div>
+            <div><dt>{{ i18n.tx('Fechas', 'Dates') }}</dt><dd>{{ q.checkIn }} → {{ q.checkOut }} ({{ q.nights }} {{ q.nights === 1 ? i18n.tx('noche', 'night') : i18n.tx('noches', 'nights') }})</dd></div>
+            <div><dt>{{ i18n.tx('Huéspedes', 'Guests') }}</dt><dd>{{ guests() }}</dd></div>
           </dl>
 
           <div class="quote-box">
-            <h3>Desglose de tarifa</h3>
+            <h3>{{ i18n.tx('Desglose de tarifa', 'Rate breakdown') }}</h3>
             <div class="quote-row">
-              <span>{{ q.nights }} {{ q.nights === 1 ? 'noche' : 'noches' }} × {{ cop(q.baseRate) }}</span>
+              <span>{{ q.nights }} {{ q.nights === 1 ? i18n.tx('noche', 'night') : i18n.tx('noches', 'nights') }} × {{ cop(q.baseRate) }}</span>
               <span>{{ cop(q.baseSubtotal) }}</span>
             </div>
             @if (q.highSeasonNights > 0) {
               <div class="quote-row surcharge">
-                <span>Recargo temporada alta ({{ q.highSeasonNights }} noches · +25%)</span>
+                <span>{{ i18n.tx('Recargo temporada alta', 'High season surcharge') }} ({{ q.highSeasonNights }} {{ i18n.tx('noches', 'nights') }} · +25%)</span>
                 <span>{{ cop(q.highSeasonSurcharge) }}</span>
               </div>
             }
             <div class="quote-row total">
-              <strong>Total estimado</strong>
+              <strong>{{ i18n.tx('Total estimado', 'Estimated total') }}</strong>
               <strong>{{ cop(q.totalAmount) }}</strong>
             </div>
-            <p class="policy">Cancelación sin cargo hasta 48 horas antes del check-in (15:00 UTC).</p>
+            <p class="policy">{{ i18n.tx('Cancelación sin cargo hasta 48 horas antes del check-in (15:00 UTC).', 'Free cancellation up to 48 hours before check-in (15:00 UTC).') }}</p>
           </div>
         </div>
 
@@ -207,9 +207,9 @@
         }
 
         <div class="stage-actions">
-          <button type="button" class="btn secondary" (click)="backToGuest()" [disabled]="submitting()">Editar datos</button>
+          <button type="button" class="btn secondary" (click)="backToGuest()" [disabled]="submitting()">{{ i18n.tx('Editar datos', 'Edit details') }}</button>
           <button type="button" class="btn" (click)="confirmBooking()" [disabled]="submitting()">
-            {{ submitting() ? 'Creando reserva…' : 'Confirmar reserva' }}
+            {{ submitting() ? i18n.tx('Creando reserva…', 'Creating booking…') : i18n.tx('Confirmar reserva', 'Confirm booking') }}
           </button>
         </div>
       </div>
@@ -217,16 +217,16 @@
   } @else if (stage() === 'success') {
     @if (createdReservation(); as res) {
       <div class="card success-card">
-        <span class="status-pill ok">Reserva registrada · {{ res.status }}</span>
-        <h2>Tu reserva quedó registrada</h2>
-        <p class="code-box">Código único: <strong>{{ res.code }}</strong></p>
+        <span class="status-pill ok">{{ i18n.tx('Reserva registrada', 'Booking registered') }} · {{ res.status }}</span>
+        <h2>{{ i18n.tx('Tu reserva quedó registrada', 'Your booking is confirmed') }}</h2>
+        <p class="code-box">{{ i18n.tx('Código único:', 'Unique code:') }} <strong>{{ res.code }}</strong></p>
         <p class="muted">
-          {{ res.checkIn }} → {{ res.checkOut }} ({{ res.nights }} {{ res.nights === 1 ? 'noche' : 'noches' }}) ·
-          Total: <strong>{{ cop(res.totalAmount) }}</strong>
+          {{ res.checkIn }} → {{ res.checkOut }} ({{ res.nights }} {{ res.nights === 1 ? i18n.tx('noche', 'night') : i18n.tx('noches', 'nights') }}) ·
+          {{ i18n.tx('Total:', 'Total:') }} <strong>{{ cop(res.totalAmount) }}</strong>
         </p>
         <div class="stage-actions center">
-          <a routerLink="/my-reservations" class="btn">Ver Mis Reservas</a>
-          <button type="button" class="btn secondary" (click)="reset()">Hacer otra reserva</button>
+          <a routerLink="/my-reservations" class="btn">{{ i18n.tx('Ver Mis Reservas', 'View My Bookings') }}</a>
+          <button type="button" class="btn secondary" (click)="reset()">{{ i18n.tx('Hacer otra reserva', 'Make another booking') }}</button>
         </div>
       </div>
     }

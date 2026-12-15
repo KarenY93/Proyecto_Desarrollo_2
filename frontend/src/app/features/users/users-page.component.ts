@@ -3,6 +3,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { ROLE_LABELS, Role } from '../../core/auth/auth.models';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { UsersApiService } from './users-api.service';
 import {
   ALL_ROLES,
@@ -22,6 +23,7 @@ export type UserRoleFilter = 'TODOS' | Role;
 })
 export class UsersPageComponent implements OnInit {
   private readonly api = inject(UsersApiService);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly roleLabels = ROLE_LABELS;
   protected readonly roles = ALL_ROLES;

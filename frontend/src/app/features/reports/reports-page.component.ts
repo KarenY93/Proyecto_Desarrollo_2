@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
+import { I18nService } from '../../core/i18n/i18n.service';
 import type {
   DailyOccupancySummary,
   MonthlyOccupancyCalendarResponse,
@@ -24,6 +25,7 @@ import {
 })
 export class ReportsPageComponent implements OnInit {
   private readonly api = inject(ReportsApiService);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly cop = formatCop;
   protected readonly monthNames = MONTH_LABELS;

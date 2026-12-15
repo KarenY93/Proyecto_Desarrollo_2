@@ -3,6 +3,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { I18nService } from '../../core/i18n/i18n.service';
 import {
   MONTH_NAMES,
   addDaysIso,
@@ -51,6 +52,7 @@ export class BookingPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthService);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly today = todayIso();
   protected readonly maxGuests = 6;
@@ -168,7 +170,10 @@ export class BookingPageComponent implements OnInit {
       stage === 'success',
     ];
     const currentIndex = done.indexOf(false);
-    return ['Habitación', 'Fechas', 'Huésped', 'Confirmar'].map((label, i) => ({
+    const stepLabels = this.i18n.lang() === 'en'
+      ? ['Room', 'Dates', 'Guest', 'Confirm']
+      : ['Habitación', 'Fechas', 'Huésped', 'Confirmar'];
+    return stepLabels.map((label, i) => ({
       label,
       done: done[i],
       current: i === currentIndex,

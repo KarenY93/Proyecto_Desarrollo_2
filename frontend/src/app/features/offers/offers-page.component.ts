@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { CatalogApiService } from '../catalog/catalog-api.service';
 import { RoomTypeItem, formatCop } from '../catalog/catalog.models';
 import {
@@ -20,6 +21,7 @@ export type OfferFilter = 'TODAS' | OfferCategory;
 })
 export class OffersPageComponent implements OnInit {
   private readonly catalogApi = inject(CatalogApiService);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly cop = formatCop;
   protected readonly categoryLabels = OFFER_CATEGORY_LABELS;

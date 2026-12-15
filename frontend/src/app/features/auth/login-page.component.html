@@ -1,21 +1,21 @@
 <section class="login">
   <div class="panel card">
-    <h1>Bienvenido</h1>
+    <h1>{{ 'login.title' | t }}</h1>
     <form (ngSubmit)="submit()" #form="ngForm" novalidate>
       <label class="field">
-        <span class="label">Usuario o correo</span>
+        <span class="label">{{ 'login.usernameLabel' | t }}</span>
         <input
           name="username"
           type="text"
           autocomplete="username"
-          placeholder="usuario o correo@ejemplo.com"
+          [placeholder]="'login.usernamePlaceholder' | t"
           [(ngModel)]="username"
           required
         />
       </label>
 
       <label class="field">
-        <span class="label">Contraseña</span>
+        <span class="label">{{ 'login.passwordLabel' | t }}</span>
         <span class="password">
           <input
             name="password"
@@ -41,13 +41,13 @@
       }
 
       <button class="btn submit" type="submit" [disabled]="loading()">
-        {{ loading() ? 'Ingresando…' : 'Iniciar sesión' }}
+        {{ loading() ? ('login.loading' | t) : ('login.submit' | t) }}
       </button>
     </form>
 
     <div class="extra">
-      <a routerLink="/register">Crear cuenta</a>
-      <a routerLink="/recover-password">Recuperar contraseña</a>
+      <a routerLink="/register">{{ 'login.register' | t }}</a>
+      <a routerLink="/recover-password">{{ 'login.recover' | t }}</a>
     </div>
 
     @if (demoMode) {
@@ -61,6 +61,6 @@
     aria-label="Vista aérea al atardecer del Hotel Bahía frente al mar y su piscina infinita"
     style="background-image: linear-gradient(to top, rgb(18 59 74 / 75%), rgb(18 59 74 / 15%) 55%), url('images/hotel-hero.webp')"
   >
-    <p class="hero-text">Tu descanso comienza aquí.</p>
+    <p class="hero-text">{{ 'login.heroText' | t }}</p>
   </div>
 </section>
