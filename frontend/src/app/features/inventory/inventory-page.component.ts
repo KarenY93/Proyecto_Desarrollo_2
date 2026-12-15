@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
+import { PushNotificationsService } from '../../core/notifications/push-notifications.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import type { Reservation } from '../booking/booking.models';
 import { formatCop } from '../catalog/catalog.models';
@@ -26,6 +27,7 @@ export type InventoryTab = 'ROOM' | 'ALERTS' | 'ITEMS';
 })
 export class InventoryPageComponent implements OnInit {
   private readonly api = inject(InventoryApiService);
+  private readonly push = inject(PushNotificationsService);
   protected readonly i18n = inject(I18nService);
 
   protected readonly cop = formatCop;
@@ -248,6 +250,14 @@ export class InventoryPageComponent implements OnInit {
           this.notice.set(
             `Consumo cargado a ${reservation.code}: ${result.consumption.quantity} × ${result.consumption.itemName} (${this.cop(result.consumption.total)}).${lowNote}`,
           );
+          if (result.lowStock) {
+            void this.push.notify(
+              'Alerta de stock bajo',
+              `${result.consumption.itemName} quedó con ${result.remaining} unidad(es) en la habitación seleccionada.`,
+              'warn',
+              `low-stock-${result.consumption.itemId}`,
+            );
+          }
           this.loadChargesForSelectedRoom();
           this.refreshAlerts();
         },

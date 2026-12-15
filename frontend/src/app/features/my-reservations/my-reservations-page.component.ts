@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { catchError, forkJoin, of } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { PushNotificationsService } from '../../core/notifications/push-notifications.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import {
   BookingApiService,
@@ -33,6 +34,7 @@ export class MyReservationsPageComponent implements OnInit {
   private readonly api = inject(BookingApiService);
   private readonly catalog = inject(CatalogApiService);
   private readonly auth = inject(AuthService);
+  private readonly push = inject(PushNotificationsService);
   protected readonly i18n = inject(I18nService);
 
   protected readonly cop = formatCop;
@@ -156,12 +158,19 @@ export class MyReservationsPageComponent implements OnInit {
               : item,
           ),
         );
+        const cancelMsg = result.freeCancellation
+          ? `Reserva ${result.code} cancelada sin cargo (≥ 48 h antes del check-in).`
+          : `Reserva ${result.code} cancelada. Cargo por cancelación tardía: ${this.cop(result.cancellationFee)}.`;
         this.banner.set({
-          text: result.freeCancellation
-            ? `Reserva ${result.code} cancelada sin cargo (≥ 48 h antes del check-in).`
-            : `Reserva ${result.code} cancelada. Cargo por cancelación tardía: ${this.cop(result.cancellationFee)}.`,
+          text: cancelMsg,
           warn: !result.freeCancellation,
         });
+        void this.push.notify(
+          'Reserva cancelada',
+          cancelMsg,
+          result.freeCancellation ? 'info' : 'warn',
+          `cancel-${result.code}`,
+        );
       },
       error: (err: unknown) => {
         this.cancellingId.set(null);

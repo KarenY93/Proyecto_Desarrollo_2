@@ -3,10 +3,11 @@ import { RouterOutlet } from '@angular/router';
 import { SeoService } from './core/seo.service';
 import { FooterComponent } from './layout/footer.component';
 import { NavbarComponent } from './layout/navbar.component';
+import { NotificationToastsComponent } from './layout/notification-toasts.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, NavbarComponent, FooterComponent],
+  imports: [RouterOutlet, NavbarComponent, FooterComponent, NotificationToastsComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
 })

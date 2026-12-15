@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
+import { PushNotificationsService } from '../../core/notifications/push-notifications.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import {
   RESERVATION_STATUS_LABELS,
@@ -27,6 +28,7 @@ export type ReceptionFilter = 'ACTIVAS' | ReservationStatus | 'TODAS';
 })
 export class ReceptionPageComponent implements OnInit {
   private readonly api = inject(ReceptionApiService);
+  private readonly push = inject(PushNotificationsService);
   protected readonly i18n = inject(I18nService);
 
   protected readonly cop = formatCop;
@@ -186,9 +188,9 @@ export class ReceptionPageComponent implements OnInit {
         this.replaceReservation(reservation);
         this.replaceRoom(room);
         this.busyId.set(null);
-        this.notice.set(
-          `Check-in registrado para ${reservation.code} en la habitación ${room.number}.`,
-        );
+        const checkInMsg = `Check-in registrado para ${reservation.code} en la habitación ${room.number}.`;
+        this.notice.set(checkInMsg);
+        void this.push.notify('Check-in completado', checkInMsg, 'success', `checkin-${reservation.code}`);
       },
       error: (err) => {
         this.busyId.set(null);
@@ -217,9 +219,9 @@ export class ReceptionPageComponent implements OnInit {
         this.confirmCheckOutId.set(null);
         this.busyId.set(null);
         this.account.set(account);
-        this.notice.set(
-          `Check-out completado para ${reservation.code}. Habitación ${room.number} pasada a En limpieza. Total: ${this.cop(account.total)}.`,
-        );
+        const checkOutMsg = `Check-out completado para ${reservation.code}. Habitación ${room.number} pasada a En limpieza. Total: ${this.cop(account.total)}.`;
+        this.notice.set(checkOutMsg);
+        void this.push.notify('Check-out completado', checkOutMsg, 'info', `checkout-${reservation.code}`);
       },
       error: (err) => {
         this.busyId.set(null);

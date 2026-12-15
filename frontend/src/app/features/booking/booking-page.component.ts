@@ -3,6 +3,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { PushNotificationsService } from '../../core/notifications/push-notifications.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import {
   MONTH_NAMES,
@@ -52,6 +53,7 @@ export class BookingPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthService);
+  private readonly push = inject(PushNotificationsService);
   protected readonly i18n = inject(I18nService);
 
   protected readonly today = todayIso();
@@ -396,6 +398,12 @@ export class BookingPageComponent implements OnInit {
           if (username) {
             saveGuestBooking(username, created.guestName, created.guestEmail, created.code);
           }
+          void this.push.notify(
+            'Reserva confirmada',
+            `Código ${created.code} · Check-in ${created.checkIn} al ${created.checkOut}.`,
+            'success',
+            `booking-${created.code}`,
+          );
           this.stage.set('success');
         },
         error: (err: unknown) => {

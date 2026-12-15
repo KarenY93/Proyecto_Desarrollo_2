@@ -5,6 +5,7 @@ import { I18nService } from '../core/i18n/i18n.service';
 import { TranslatePipe } from '../core/i18n/t.pipe';
 import type { TranslationKey } from '../core/i18n/translations';
 import { navFor } from '../core/nav.config';
+import { PushNotificationsService } from '../core/notifications/push-notifications.service';
 import { ThemeService } from '../core/theme.service';
 
 const PATH_TO_KEY: Record<string, TranslationKey> = {
@@ -32,6 +33,7 @@ export class NavbarComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   readonly themeService = inject(ThemeService);
+  readonly pushService = inject(PushNotificationsService);
   readonly i18n = inject(I18nService);
 
   readonly session = this.auth.session;
