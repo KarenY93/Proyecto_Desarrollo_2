@@ -2,14 +2,53 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <title>Hotel Bahía</title>
+  <title>Hotel Bahía · Reservas frente al mar</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Hotel Bahía: reserva tu habitación frente al mar.">
+  <meta name="description" content="Hotel Bahía: consulta disponibilidad en tiempo real, explora habitaciones Estándar, Doble Superior y Suite Bahía, y reserva tu estadía frente al mar con cancelación sin cargo hasta 48 h antes.">
+  <meta name="keywords" content="Hotel Bahía, reservas de hotel, habitaciones frente al mar, suite bahía, hotel costa, hospedaje">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Hotel Bahía">
+  <meta name="theme-color" content="#123b4a">
+
+  <!-- Open Graph / Redes sociales -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Hotel Bahía">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:title" content="Hotel Bahía · Tu descanso frente al mar">
+  <meta property="og:description" content="Explora nuestras habitaciones, consulta disponibilidad y reserva en pocos pasos con confirmación inmediata.">
+  <meta property="og:image" content="images/hotel-hero.webp">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hotel Bahía · Reservas frente al mar">
+  <meta name="twitter:description" content="Habitaciones confortables, vista al mar y reserva en línea en Hotel Bahía.">
+
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+
+  <!-- Datos estructurados Schema.org (Hotel) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Hotel",
+      "name": "Hotel Bahía",
+      "description": "Hotel frente al mar con habitaciones Estándar, Doble Superior y Suite Bahía, reservas en línea y atención 24 horas.",
+      "checkinTime": "15:00",
+      "checkoutTime": "12:00",
+      "telephone": "+57-602-555-0194",
+      "email": "reservas@hotelbahia.co",
+      "priceRange": "$$",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Av. Costera #14-20",
+        "addressLocality": "Bahía",
+        "addressCountry": "CO"
+      }
+    }
+  </script>
 </head>
 <body>
   <app-root></app-root>
