@@ -1,0 +1,58 @@
+<section class="destination" aria-label="Clima y ubicación de Hotel Bahía">
+  <article class="card weather-card">
+    <header class="card-head">
+      <div>
+        <span class="eyebrow">API externa · Open-Meteo</span>
+        <h2>Clima actual en la Bahía</h2>
+      </div>
+      @if (weather(); as w) {
+        <strong class="temp">{{ w.temperature }}°C</strong>
+      }
+    </header>
+
+    @if (weather(); as w) {
+      <p class="condition">{{ w.condition }}</p>
+      <div class="metrics">
+        <span>Humedad: <strong>{{ w.humidity }}%</strong></span>
+        <span>Brisa: <strong>{{ w.windSpeed }} km/h</strong></span>
+      </div>
+
+      <div class="forecast">
+        @for (day of w.forecast; track day.date) {
+          <div class="day">
+            <span class="day-date">{{ day.date }}</span>
+            <span class="day-cond">{{ day.condition }}</span>
+            <strong>{{ day.minTemp }}° / {{ day.maxTemp }}°</strong>
+          </div>
+        }
+      </div>
+    } @else if (weatherError()) {
+      <p class="muted">No se pudo consultar el pronóstico en este momento.</p>
+    } @else {
+      <p class="muted">Consultando clima en tiempo real…</p>
+    }
+  </article>
+
+  <article class="card map-card">
+    <header class="card-head">
+      <div>
+        <span class="eyebrow">Mapa interactivo · OpenStreetMap</span>
+        <h2>Cómo llegar a Hotel Bahía</h2>
+      </div>
+      <a
+        href="https://www.openstreetmap.org/?mlat=3.8801&mlon=-77.0312#map=14/3.8801/-77.0312"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="map-link"
+      >
+        Ver mapa amplio
+      </a>
+    </header>
+    <iframe
+      class="map-frame"
+      title="Ubicación de Hotel Bahía en OpenStreetMap"
+      loading="lazy"
+      src="https://www.openstreetmap.org/export/embed.html?bbox=-77.06%2C3.85%2C-77.00%2C3.91&layer=mapnik&marker=3.8801%2C-77.0312"
+    ></iframe>
+  </article>
+</section>
