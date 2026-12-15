@@ -1,22 +1,22 @@
 <section class="page">
   <header class="head">
     <div>
-      <h1>Gestión de usuarios</h1>
+      <h1>{{ i18n.tx('Gestión de usuarios', 'User management') }}</h1>
       <p class="subtitle">
-        Administra los roles del personal y genera códigos de invitación de un solo uso para recepcionistas o administradores.
+        {{ i18n.tx('Administra los roles del personal y genera códigos de invitación de un solo uso para recepcionistas o administradores.', 'Manage staff roles and generate single-use invite codes for receptionists or administrators.') }}
       </p>
     </div>
     <button type="button" class="btn-outline" (click)="loadData()" [disabled]="loading()">
-      {{ loading() ? 'Actualizando…' : 'Actualizar' }}
+      {{ loading() ? i18n.tx('Actualizando…', 'Refreshing…') : i18n.tx('Actualizar', 'Refresh') }}
     </button>
   </header>
 
-  <section class="kpis" aria-label="Resumen de usuarios">
-    <div class="kpi"><span class="kpi-label">Total</span><strong class="kpi-value">{{ counts().total }}</strong></div>
-    <div class="kpi"><span class="kpi-label">Huéspedes</span><strong class="kpi-value">{{ counts().huespedes }}</strong></div>
-    <div class="kpi"><span class="kpi-label">Recepcionistas</span><strong class="kpi-value">{{ counts().recepcionistas }}</strong></div>
-    <div class="kpi"><span class="kpi-label">Administradores</span><strong class="kpi-value">{{ counts().administradores }}</strong></div>
-    <div class="kpi"><span class="kpi-label">Invitaciones activas</span><strong class="kpi-value">{{ counts().invitacionesActivas }}</strong></div>
+  <section class="kpis" [attr.aria-label]="i18n.tx('Resumen de usuarios', 'Users summary')">
+    <div class="kpi"><span class="kpi-label">{{ i18n.tx('Total', 'Total') }}</span><strong class="kpi-value">{{ counts().total }}</strong></div>
+    <div class="kpi"><span class="kpi-label">{{ i18n.tx('Huéspedes', 'Guests') }}</span><strong class="kpi-value">{{ counts().huespedes }}</strong></div>
+    <div class="kpi"><span class="kpi-label">{{ i18n.tx('Recepcionistas', 'Receptionists') }}</span><strong class="kpi-value">{{ counts().recepcionistas }}</strong></div>
+    <div class="kpi"><span class="kpi-label">{{ i18n.tx('Administradores', 'Administrators') }}</span><strong class="kpi-value">{{ counts().administradores }}</strong></div>
+    <div class="kpi"><span class="kpi-label">{{ i18n.tx('Invitaciones activas', 'Active invites') }}</span><strong class="kpi-value">{{ counts().invitacionesActivas }}</strong></div>
   </section>
 
   @if (notice()) {
@@ -29,9 +29,9 @@
   <div class="layout">
     <div class="card table-panel">
       <div class="toolbar">
-        <div class="tabs" role="tablist" aria-label="Filtrar por rol">
+        <div class="tabs" role="tablist" [attr.aria-label]="i18n.tx('Filtrar por rol', 'Filter by role')">
           <button type="button" class="tab" [class.active]="roleFilter() === 'TODOS'" (click)="setRoleFilter('TODOS')">
-            Todos
+            {{ i18n.tx('Todos', 'All') }}
           </button>
           @for (r of roles; track r) {
             <button type="button" class="tab" [class.active]="roleFilter() === r" (click)="setRoleFilter(r)">
@@ -41,24 +41,24 @@
         </div>
         <input
           type="search"
-          placeholder="Buscar nombre, usuario o correo…"
+          [placeholder]="i18n.tx('Buscar nombre, usuario o correo…', 'Search name, username, or email…')"
           [ngModel]="searchQuery()"
           (ngModelChange)="searchQuery.set($event)"
         />
       </div>
 
       @if (loading() && users().length === 0) {
-        <p class="empty">Cargando usuarios…</p>
+        <p class="empty">{{ i18n.tx('Cargando usuarios…', 'Loading users…') }}</p>
       } @else if (filteredUsers().length === 0) {
-        <p class="empty">No hay usuarios que coincidan con el filtro.</p>
+        <p class="empty">{{ i18n.tx('No hay usuarios que coincidan con el filtro.', 'No users match the filter.') }}</p>
       } @else {
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Usuario</th>
-                <th>Rol actual</th>
-                <th>Cambiar rol</th>
+                <th>{{ i18n.tx('Usuario', 'User') }}</th>
+                <th>{{ i18n.tx('Rol actual', 'Current role') }}</th>
+                <th>{{ i18n.tx('Cambiar rol', 'Change role') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -71,7 +71,7 @@
                   <td><span class="role-pill">{{ roleLabels[user.role] }}</span></td>
                   <td>
                     <select
-                      [attr.aria-label]="'Rol de ' + user.username"
+                      [attr.aria-label]="i18n.tx('Rol de ', 'Role for ') + user.username"
                       [ngModel]="user.role"
                       (ngModelChange)="changeRole(user, $event)"
                       [disabled]="busyUserId() === user.id"
@@ -90,14 +90,16 @@
     </div>
 
     <aside class="card form-panel">
-      <h2>Invitar personal</h2>
+      <h2>{{ i18n.tx('Invitar personal', 'Invite staff') }}</h2>
       <p class="subtitle">
-        Genera un código de un solo uso (válido 24 h). El recepcionista lo ingresa en <strong>Crear cuenta</strong> y elige su propia contraseña.
+        {{ i18n.tx('Genera un código de un solo uso (válido 24 h). El recepcionista lo ingresa en', 'Generate a single-use code (valid 24 h). The staff member enters it in') }}
+        <strong>{{ i18n.tx('Crear cuenta', 'Create account') }}</strong>
+        {{ i18n.tx('y elige su propia contraseña.', 'and chooses their own password.') }}
       </p>
 
       <form class="form" (ngSubmit)="generateInvite()">
         <label>
-          Rol a asignar
+          {{ i18n.tx('Rol a asignar', 'Role to assign') }}
           <select name="inviteRole" [ngModel]="inviteRole()" (ngModelChange)="inviteRole.set($event)">
             @for (r of staffRoles; track r) {
               <option [value]="r">{{ roleLabels[r] }}</option>
@@ -106,7 +108,7 @@
         </label>
 
         <button type="submit" class="btn btn-sm" [disabled]="creatingInvite()">
-          {{ creatingInvite() ? 'Generando…' : 'Generar código de invitación' }}
+          {{ creatingInvite() ? i18n.tx('Generando…', 'Generating…') : i18n.tx('Generar código de invitación', 'Generate invite code') }}
         </button>
       </form>
 
@@ -118,12 +120,12 @@
                 <strong>{{ inv.code }}</strong>
                 <div class="sub">
                   {{ roleLabels[inv.role] }} ·
-                  {{ inv.usedAt ? 'Usado por ' + inv.usedBy : 'Disponible' }}
+                  {{ inv.usedAt ? i18n.tx('Usado por ', 'Used by ') + inv.usedBy : i18n.tx('Disponible', 'Available') }}
                 </div>
               </div>
               @if (!inv.usedAt) {
                 <button type="button" class="btn-outline btn-xs" (click)="copyCode(inv.code)">
-                  {{ copiedCode() === inv.code ? 'Copiado' : 'Copiar' }}
+                  {{ copiedCode() === inv.code ? i18n.tx('Copiado', 'Copied') : i18n.tx('Copiar', 'Copy') }}
                 </button>
               }
             </div>

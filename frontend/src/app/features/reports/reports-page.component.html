@@ -1,35 +1,27 @@
 <section class="page">
   <header class="head">
     <div>
-      <h1>Panel administrativo</h1>
+      <h1>{{ i18n.tx('Panel administrativo', 'Admin Dashboard') }}</h1>
       <p class="subtitle">
-        Ocupación diaria, ingresos por mes y distribución de reservas por estado.
+        {{ i18n.tx('Ocupación diaria, ingresos por mes y distribución de reservas por estado.', 'Daily occupancy, monthly revenue, and booking status breakdown.') }}
       </p>
     </div>
 
     <div class="controls">
-      <select
-        aria-label="Mes del reporte"
-        [ngModel]="selectedMonth()"
-        (ngModelChange)="selectedMonth.set(+$event); onPeriodChange()"
-      >
+      <select [attr.aria-label]="i18n.tx('Mes del reporte', 'Report month')" [ngModel]="selectedMonth()" (ngModelChange)="selectedMonth.set(+$event); onPeriodChange()">
         @for (label of monthNames; track label; let i = $index) {
           <option [value]="i + 1">{{ label }}</option>
         }
       </select>
 
-      <select
-        aria-label="Año del reporte"
-        [ngModel]="selectedYear()"
-        (ngModelChange)="selectedYear.set(+$event); onPeriodChange()"
-      >
+      <select [attr.aria-label]="i18n.tx('Año del reporte', 'Report year')" [ngModel]="selectedYear()" (ngModelChange)="selectedYear.set(+$event); onPeriodChange()">
         @for (year of yearOptions; track year) {
           <option [value]="year">{{ year }}</option>
         }
       </select>
 
       <button type="button" class="btn-outline" (click)="loadReports()" [disabled]="loading()">
-        {{ loading() ? 'Actualizando…' : 'Actualizar' }}
+        {{ loading() ? i18n.tx('Actualizando…', 'Refreshing…') : i18n.tx('Actualizar', 'Refresh') }}
       </button>
     </div>
   </header>
@@ -38,53 +30,53 @@
     <p class="banner bad" role="alert">{{ error() }}</p>
   }
 
-  <section class="kpis" aria-label="Indicadores clave">
+  <section class="kpis" [attr.aria-label]="i18n.tx('Indicadores clave', 'Key metrics')">
     <div class="kpi">
-      <span class="kpi-label">Ocupación promedio ({{ selectedMonthLabel() }})</span>
+      <span class="kpi-label">{{ i18n.tx('Ocupación promedio', 'Average occupancy') }} ({{ selectedMonthLabel() }})</span>
       <strong class="kpi-value">{{ occupancy().averageRate }}%</strong>
     </div>
     <div class="kpi">
-      <span class="kpi-label">Pico de ocupación</span>
+      <span class="kpi-label">{{ i18n.tx('Pico de ocupación', 'Peak occupancy') }}</span>
       @if (occupancy().peakDay; as peak) {
         <strong class="kpi-value">{{ peak.occupancyRate }}%</strong>
-        <span class="kpi-sub">Día {{ peak.day }} ({{ peak.occupiedCount }}/{{ occupancy().totalRooms }})</span>
+        <span class="kpi-sub">{{ i18n.tx('Día', 'Day') }} {{ peak.day }} ({{ peak.occupiedCount }}/{{ occupancy().totalRooms }})</span>
       } @else {
         <strong class="kpi-value">0%</strong>
       }
     </div>
     <div class="kpi">
-      <span class="kpi-label">Ingresos {{ selectedYear() }}</span>
+      <span class="kpi-label">{{ i18n.tx('Ingresos', 'Revenue') }} {{ selectedYear() }}</span>
       <strong class="kpi-value">{{ cop(annualRevenue()) }}</strong>
     </div>
     <div class="kpi">
-      <span class="kpi-label">Reservas registradas</span>
+      <span class="kpi-label">{{ i18n.tx('Reservas registradas', 'Total bookings') }}</span>
       <strong class="kpi-value">{{ reservations().length }}</strong>
     </div>
   </section>
 
   @if (loading() && !calendar()) {
-    <p class="empty card">Cargando reportes…</p>
+    <p class="empty card">{{ i18n.tx('Cargando reportes…', 'Loading reports…') }}</p>
   } @else {
-    <section class="card chart-card" aria-label="Ocupación diaria">
+    <section class="card chart-card" [attr.aria-label]="i18n.tx('Ocupación diaria', 'Daily occupancy')">
       <header class="card-head">
         <div>
-          <h2>Ocupación diaria · {{ selectedMonthLabel() }}</h2>
+          <h2>{{ i18n.tx('Ocupación diaria', 'Daily occupancy') }} · {{ selectedMonthLabel() }}</h2>
           <p class="muted">
-            Porcentaje de habitaciones ocupadas o reservadas por día ({{ occupancy().totalRooms }} habitaciones).
+            {{ i18n.tx('Porcentaje de habitaciones ocupadas o reservadas por día', 'Percentage of occupied or reserved rooms per day') }} ({{ occupancy().totalRooms }} {{ i18n.tx('habitaciones', 'rooms') }}).
           </p>
         </div>
         @if (focusedDay(); as day) {
           <span class="day-detail">
             {{ day.date }}: <strong>{{ day.occupancyRate }}%</strong>
-            ({{ day.occupiedCount }} ocup. · {{ day.availableCount }} disp. · {{ day.maintenanceCount }} mant.)
+            ({{ day.occupiedCount }} {{ i18n.tx('ocup.', 'occ.') }} · {{ day.availableCount }} {{ i18n.tx('disp.', 'avail.') }} · {{ day.maintenanceCount }} {{ i18n.tx('mant.', 'maint.') }})
           </span>
         }
       </header>
 
       @if (occupancy().days.length === 0) {
-        <p class="muted">Sin datos de ocupación para este mes.</p>
+        <p class="muted">{{ i18n.tx('Sin datos de ocupación para este mes.', 'No occupancy data for this month.') }}</p>
       } @else {
-        <div class="occ-chart" role="list" aria-label="Barras de ocupación diaria">
+        <div class="occ-chart" role="list" [attr.aria-label]="i18n.tx('Barras de ocupación diaria', 'Daily occupancy bars')">
           @for (day of occupancy().days; track day.date) {
             <button
               type="button"
@@ -104,10 +96,10 @@
     </section>
 
     <div class="grid-two">
-      <section class="card chart-card" aria-label="Ingresos por mes">
-        <h2>Ingresos por mes · {{ selectedYear() }}</h2>
+      <section class="card chart-card" [attr.aria-label]="i18n.tx('Ingresos por mes', 'Monthly revenue')">
+        <h2>{{ i18n.tx('Ingresos por mes', 'Monthly revenue') }} · {{ selectedYear() }}</h2>
         <p class="muted">
-          Suma de hospedaje de reservas confirmadas, en curso y finalizadas (más cargos por cancelación).
+          {{ i18n.tx('Suma de hospedaje de reservas confirmadas, en curso y finalizadas (más cargos por cancelación).', 'Sum of lodging from confirmed, active, and completed bookings (plus cancellation fees).') }}
         </p>
 
         <div class="rev-chart">
@@ -126,7 +118,7 @@
           @for (m of monthlyRevenue(); track m.monthKey) {
             @if (m.revenue > 0) {
               <div class="rev-row">
-                <span>{{ m.label }} {{ selectedYear() }} ({{ m.reservationsCount }} res.)</span>
+                <span>{{ m.label }} {{ selectedYear() }} ({{ m.reservationsCount }} {{ i18n.tx('res.', 'bookings') }})</span>
                 <strong>{{ cop(m.revenue) }}</strong>
               </div>
             }
@@ -134,19 +126,15 @@
         </div>
       </section>
 
-      <section class="card chart-card" aria-label="Reservas por estado">
-        <h2>Reservas por estado</h2>
-        <p class="muted">Distribución acumulada del historial de reservas del hotel.</p>
+      <section class="card chart-card" [attr.aria-label]="i18n.tx('Reservas por estado', 'Bookings by status')">
+        <h2>{{ i18n.tx('Reservas por estado', 'Bookings by status') }}</h2>
+        <p class="muted">{{ i18n.tx('Distribución acumulada del historial de reservas del hotel.', 'Cumulative distribution of the hotel booking history.') }}</p>
 
         @if (reservations().length > 0) {
           <div class="stacked-bar" aria-hidden="true">
             @for (st of statusBreakdown(); track st.status) {
               @if (st.count > 0) {
-                <span
-                  class="stack-seg"
-                  [attr.data-status]="st.status"
-                  [style.width.%]="st.percentage"
-                ></span>
+                <span class="stack-seg" [attr.data-status]="st.status" [style.width.%]="st.percentage"></span>
               }
             }
           </div>

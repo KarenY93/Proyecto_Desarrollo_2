@@ -1,55 +1,45 @@
 <section class="page">
   <header class="head">
     <div>
-      <h1>Habitaciones</h1>
+      <h1>{{ i18n.tx('Habitaciones', 'Rooms') }}</h1>
       <p class="subtitle">
-        Administra tipos de habitación, habitaciones y su estado operativo. En mantenimiento no se puede reservar.
+        {{ i18n.tx('Administra tipos de habitación, habitaciones y su estado operativo. En mantenimiento no se puede reservar.', 'Manage room types, rooms, and operational status. Rooms in maintenance cannot be booked.') }}
       </p>
     </div>
     <button type="button" class="btn-outline" (click)="loadData()" [disabled]="loading()">
-      {{ loading() ? 'Actualizando…' : 'Actualizar' }}
+      {{ loading() ? i18n.tx('Actualizando…', 'Refreshing…') : i18n.tx('Actualizar', 'Refresh') }}
     </button>
   </header>
 
-  <section class="kpis" aria-label="Resumen de habitaciones">
+  <section class="kpis" [attr.aria-label]="i18n.tx('Resumen de habitaciones', 'Rooms summary')">
     <div class="kpi">
-      <span class="kpi-label">Total</span>
+      <span class="kpi-label">{{ i18n.tx('Total', 'Total') }}</span>
       <strong class="kpi-value">{{ kpis().total }}</strong>
     </div>
     <div class="kpi">
-      <span class="kpi-label">Disponibles</span>
+      <span class="kpi-label">{{ i18n.tx('Disponibles', 'Available') }}</span>
       <strong class="kpi-value">{{ kpis().disponibles }}</strong>
     </div>
     <div class="kpi">
-      <span class="kpi-label">Ocupadas</span>
+      <span class="kpi-label">{{ i18n.tx('Ocupadas', 'Occupied') }}</span>
       <strong class="kpi-value">{{ kpis().ocupadas }}</strong>
     </div>
     <div class="kpi">
-      <span class="kpi-label">En limpieza</span>
+      <span class="kpi-label">{{ i18n.tx('En limpieza', 'Cleaning') }}</span>
       <strong class="kpi-value">{{ kpis().enLimpieza }}</strong>
     </div>
     <div class="kpi">
-      <span class="kpi-label">En mantenimiento</span>
+      <span class="kpi-label">{{ i18n.tx('En mantenimiento', 'Maintenance') }}</span>
       <strong class="kpi-value">{{ kpis().enMantenimiento }}</strong>
     </div>
   </section>
 
-  <div class="tabs-bar" role="tablist" aria-label="Secciones de inventario">
-    <button
-      type="button"
-      class="tab"
-      [class.active]="section() === 'ROOMS'"
-      (click)="setSection('ROOMS')"
-    >
-      Habitaciones ({{ rooms().length }})
+  <div class="tabs-bar" role="tablist" [attr.aria-label]="i18n.tx('Secciones de inventario', 'Room inventory sections')">
+    <button type="button" class="tab" [class.active]="section() === 'ROOMS'" (click)="setSection('ROOMS')">
+      {{ i18n.tx('Habitaciones', 'Rooms') }} ({{ rooms().length }})
     </button>
-    <button
-      type="button"
-      class="tab"
-      [class.active]="section() === 'TYPES'"
-      (click)="setSection('TYPES')"
-    >
-      Tipos de habitación ({{ roomTypes().length }})
+    <button type="button" class="tab" [class.active]="section() === 'TYPES'" (click)="setSection('TYPES')">
+      {{ i18n.tx('Tipos de habitación', 'Room types') }} ({{ roomTypes().length }})
     </button>
   </div>
 
@@ -63,23 +53,15 @@
   @if (section() === 'ROOMS') {
     <div class="toolbar card">
       <div class="filters">
-        <select
-          aria-label="Filtrar por estado"
-          [ngModel]="statusFilter()"
-          (ngModelChange)="statusFilter.set($event)"
-        >
-          <option value="">Todos los estados</option>
+        <select [attr.aria-label]="i18n.tx('Filtrar por estado', 'Filter by status')" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+          <option value="">{{ i18n.tx('Todos los estados', 'All statuses') }}</option>
           @for (st of statuses; track st) {
             <option [value]="st">{{ statusLabels[st] }}</option>
           }
         </select>
 
-        <select
-          aria-label="Filtrar por tipo"
-          [ngModel]="typeFilter()"
-          (ngModelChange)="typeFilter.set($event)"
-        >
-          <option value="">Todos los tipos</option>
+        <select [attr.aria-label]="i18n.tx('Filtrar por tipo', 'Filter by type')" [ngModel]="typeFilter()" (ngModelChange)="typeFilter.set($event)">
+          <option value="">{{ i18n.tx('Todos los tipos', 'All types') }}</option>
           @for (t of roomTypes(); track t.id) {
             <option [value]="t.id">{{ t.name }}</option>
           }
@@ -87,63 +69,40 @@
 
         <input
           type="search"
-          placeholder="Buscar número, piso o tipo…"
+          [placeholder]="i18n.tx('Buscar número, piso o tipo…', 'Search number, floor, or type…')"
           [ngModel]="searchQuery()"
           (ngModelChange)="searchQuery.set($event)"
         />
       </div>
 
       <button type="button" class="btn btn-sm" (click)="openCreateRoom()">
-        + Nueva habitación
+        {{ i18n.tx('+ Nueva habitación', '+ New room') }}
       </button>
     </div>
 
     @if (roomFormOpen()) {
       <form class="form-card card" (ngSubmit)="saveRoom()">
-        <h2>{{ editingRoomId() ? 'Editar habitación' : 'Nueva habitación' }}</h2>
+        <h2>{{ editingRoomId() ? i18n.tx('Editar habitación', 'Edit room') : i18n.tx('Nueva habitación', 'New room') }}</h2>
         <div class="form-grid">
           <label>
-            Número
-            <input
-              type="text"
-              name="roomNumber"
-              placeholder="Ej. 306"
-              [ngModel]="roomNumber()"
-              (ngModelChange)="roomNumber.set($event)"
-              required
-            />
+            {{ i18n.tx('Número', 'Number') }}
+            <input type="text" name="roomNumber" placeholder="Ej. 306" [ngModel]="roomNumber()" (ngModelChange)="roomNumber.set($event)" required />
           </label>
           <label>
-            Piso
-            <input
-              type="number"
-              name="roomFloor"
-              min="0"
-              [ngModel]="roomFloor()"
-              (ngModelChange)="roomFloor.set(+$event)"
-              required
-            />
+            {{ i18n.tx('Piso', 'Floor') }}
+            <input type="number" name="roomFloor" min="0" [ngModel]="roomFloor()" (ngModelChange)="roomFloor.set(+$event)" required />
           </label>
           <label>
-            Tipo de habitación
-            <select
-              name="roomTypeId"
-              [ngModel]="roomTypeId()"
-              (ngModelChange)="roomTypeId.set($event)"
-              required
-            >
+            {{ i18n.tx('Tipo de habitación', 'Room type') }}
+            <select name="roomTypeId" [ngModel]="roomTypeId()" (ngModelChange)="roomTypeId.set($event)" required>
               @for (t of roomTypes(); track t.id) {
                 <option [value]="t.id">{{ t.name }} (cap. {{ t.capacity }})</option>
               }
             </select>
           </label>
           <label>
-            Estado operativo
-            <select
-              name="roomStatus"
-              [ngModel]="roomStatus()"
-              (ngModelChange)="roomStatus.set($event)"
-            >
+            {{ i18n.tx('Estado operativo', 'Operational status') }}
+            <select name="roomStatus" [ngModel]="roomStatus()" (ngModelChange)="roomStatus.set($event)">
               @for (st of statuses; track st) {
                 <option [value]="st">{{ statusLabels[st] }}</option>
               }
@@ -152,27 +111,27 @@
         </div>
         <div class="actions">
           <button type="submit" class="btn btn-sm" [disabled]="saving()">
-            {{ saving() ? 'Guardando…' : 'Guardar' }}
+            {{ saving() ? i18n.tx('Guardando…', 'Saving…') : i18n.tx('Guardar', 'Save') }}
           </button>
           <button type="button" class="btn-outline btn-sm" (click)="closeRoomForm()">
-            Cancelar
+            {{ i18n.tx('Cancelar', 'Cancel') }}
           </button>
         </div>
       </form>
     }
 
     @if (loading() && rooms().length === 0) {
-      <p class="empty card">Cargando habitaciones…</p>
+      <p class="empty card">{{ i18n.tx('Cargando habitaciones…', 'Loading rooms…') }}</p>
     } @else if (filteredRooms().length === 0) {
-      <p class="empty card">No hay habitaciones que coincidan con el filtro.</p>
+      <p class="empty card">{{ i18n.tx('No hay habitaciones que coincidan con el filtro.', 'No rooms match the current filter.') }}</p>
     } @else {
       <div class="grid">
         @for (room of filteredRooms(); track room.id) {
           <article class="item-card card">
             <header class="item-head">
               <div>
-                <span class="eyebrow">Piso {{ room.floor }}</span>
-                <h2>Hab. {{ room.number }}</h2>
+                <span class="eyebrow">{{ i18n.tx('Piso', 'Floor') }} {{ room.floor }}</span>
+                <h2>{{ i18n.tx('Hab.', 'Room') }} {{ room.number }}</h2>
                 <p class="muted">{{ typeNameFor(room.roomTypeId) }}</p>
               </div>
               <span class="badge" [attr.data-status]="room.status">
@@ -182,18 +141,18 @@
 
             @if (typeInfoFor(room.roomTypeId); as info) {
               <p class="meta-line">
-                Capacidad: {{ info.capacity }} · {{ cop(info.baseRate) }} / noche
+                {{ i18n.tx('Capacidad:', 'Capacity:') }} {{ info.capacity }} · {{ cop(info.baseRate) }} {{ i18n.tx('/ noche', '/ night') }}
               </p>
             }
 
             @if (room.status === 'EN_MANTENIMIENTO') {
-              <p class="maint-note">Bloqueada para nuevas reservas.</p>
+              <p class="maint-note">{{ i18n.tx('Bloqueada para nuevas reservas.', 'Blocked for new bookings.') }}</p>
             }
 
             <label class="status-control">
-              <span>Cambiar estado</span>
+              <span>{{ i18n.tx('Cambiar estado', 'Change status') }}</span>
               <select
-                [attr.aria-label]="'Estado de habitación ' + room.number"
+                [attr.aria-label]="i18n.tx('Estado de habitación ', 'Status of room ') + room.number"
                 [ngModel]="room.status"
                 (ngModelChange)="onQuickStatusChange(room, $event)"
                 [disabled]="busyRoomId() === room.id"
@@ -205,38 +164,23 @@
             </label>
 
             <div class="actions">
-              <button
-                type="button"
-                class="btn-outline btn-sm"
-                (click)="openEditRoom(room)"
-                [disabled]="busyRoomId() === room.id"
-              >
-                Editar
+              <button type="button" class="btn-outline btn-sm" (click)="openEditRoom(room)" [disabled]="busyRoomId() === room.id">
+                {{ i18n.tx('Editar', 'Edit') }}
               </button>
-              <button
-                type="button"
-                class="btn-danger-outline btn-sm"
-                (click)="askDeleteRoom(room)"
-                [disabled]="busyRoomId() === room.id"
-              >
-                Eliminar
+              <button type="button" class="btn-danger-outline btn-sm" (click)="askDeleteRoom(room)" [disabled]="busyRoomId() === room.id">
+                {{ i18n.tx('Eliminar', 'Delete') }}
               </button>
             </div>
 
             @if (confirmDeleteRoomId() === room.id) {
               <div class="confirm-box">
-                <p>¿Eliminar la habitación <strong>{{ room.number }}</strong>?</p>
+                <p>{{ i18n.tx('¿Eliminar la habitación', 'Delete room') }} <strong>{{ room.number }}</strong>?</p>
                 <div class="actions">
-                  <button
-                    type="button"
-                    class="btn btn-sm"
-                    (click)="confirmDeleteRoom(room)"
-                    [disabled]="busyRoomId() === room.id"
-                  >
-                    Confirmar
+                  <button type="button" class="btn btn-sm" (click)="confirmDeleteRoom(room)" [disabled]="busyRoomId() === room.id">
+                    {{ i18n.tx('Confirmar', 'Confirm') }}
                   </button>
                   <button type="button" class="btn-outline btn-sm" (click)="cancelDeleteRoom()">
-                    Cancelar
+                    {{ i18n.tx('Cancelar', 'Cancel') }}
                   </button>
                 </div>
               </div>
@@ -247,96 +191,54 @@
     }
   } @else {
     <div class="toolbar card">
-      <p class="muted">Define categorías, tarifas base, capacidad y amenidades del hotel.</p>
+      <p class="muted">{{ i18n.tx('Define categorías, tarifas base, capacidad y amenidades del hotel.', 'Define room categories, base rates, capacity, and hotel amenities.') }}</p>
       <button type="button" class="btn btn-sm" (click)="openCreateType()">
-        + Nuevo tipo
+        {{ i18n.tx('+ Nuevo tipo', '+ New type') }}
       </button>
     </div>
 
     @if (typeFormOpen()) {
       <form class="form-card card" (ngSubmit)="saveRoomType()">
-        <h2>{{ editingTypeId() ? 'Editar tipo de habitación' : 'Nuevo tipo de habitación' }}</h2>
+        <h2>{{ editingTypeId() ? i18n.tx('Editar tipo de habitación', 'Edit room type') : i18n.tx('Nuevo tipo de habitación', 'New room type') }}</h2>
         <div class="form-grid">
           <label>
-            Nombre
-            <input
-              type="text"
-              name="typeName"
-              placeholder="Ej. Familiar"
-              [ngModel]="typeName()"
-              (ngModelChange)="typeName.set($event)"
-              required
-            />
+            {{ i18n.tx('Nombre', 'Name') }}
+            <input type="text" name="typeName" [placeholder]="i18n.tx('Ej. Familiar', 'e.g. Family')" [ngModel]="typeName()" (ngModelChange)="typeName.set($event)" required />
           </label>
           <label>
-            Capacidad (huéspedes)
-            <input
-              type="number"
-              name="typeCapacity"
-              min="1"
-              [ngModel]="typeCapacity()"
-              (ngModelChange)="typeCapacity.set(+$event)"
-              required
-            />
+            {{ i18n.tx('Capacidad (huéspedes)', 'Capacity (guests)') }}
+            <input type="number" name="typeCapacity" min="1" [ngModel]="typeCapacity()" (ngModelChange)="typeCapacity.set(+$event)" required />
           </label>
           <label>
-            Tarifa base (COP / noche)
-            <input
-              type="number"
-              name="typeBaseRate"
-              min="1"
-              step="1000"
-              [ngModel]="typeBaseRate()"
-              (ngModelChange)="typeBaseRate.set(+$event)"
-              required
-            />
+            {{ i18n.tx('Tarifa base (COP / noche)', 'Base rate (COP / night)') }}
+            <input type="number" name="typeBaseRate" min="1" step="1000" [ngModel]="typeBaseRate()" (ngModelChange)="typeBaseRate.set(+$event)" required />
           </label>
           <label class="full">
-            Descripción
-            <input
-              type="text"
-              name="typeDescription"
-              placeholder="Descripción breve del tipo de habitación"
-              [ngModel]="typeDescription()"
-              (ngModelChange)="typeDescription.set($event)"
-              required
-            />
+            {{ i18n.tx('Descripción', 'Description') }}
+            <input type="text" name="typeDescription" [placeholder]="i18n.tx('Descripción breve del tipo de habitación', 'Short description of the room type')" [ngModel]="typeDescription()" (ngModelChange)="typeDescription.set($event)" required />
           </label>
           <label class="full">
-            Amenidades (separadas por coma)
-            <input
-              type="text"
-              name="typeAmenities"
-              placeholder="WiFi, Aire acondicionado, Minibar"
-              [ngModel]="typeAmenities()"
-              (ngModelChange)="typeAmenities.set($event)"
-              required
-            />
+            {{ i18n.tx('Amenidades (separadas por coma)', 'Amenities (comma-separated)') }}
+            <input type="text" name="typeAmenities" placeholder="WiFi, Aire acondicionado, Minibar" [ngModel]="typeAmenities()" (ngModelChange)="typeAmenities.set($event)" required />
           </label>
           <label class="full">
-            URLs de imágenes (opcional, separadas por coma)
-            <input
-              type="text"
-              name="typeImageUrls"
-              placeholder="/images/rooms/familiar-1.jpg"
-              [ngModel]="typeImageUrls()"
-              (ngModelChange)="typeImageUrls.set($event)"
-            />
+            {{ i18n.tx('URLs de imágenes (opcional, separadas por coma)', 'Image URLs (optional, comma-separated)') }}
+            <input type="text" name="typeImageUrls" placeholder="/images/rooms/familiar-1.jpg" [ngModel]="typeImageUrls()" (ngModelChange)="typeImageUrls.set($event)" />
           </label>
         </div>
         <div class="actions">
           <button type="submit" class="btn btn-sm" [disabled]="saving()">
-            {{ saving() ? 'Guardando…' : 'Guardar' }}
+            {{ saving() ? i18n.tx('Guardando…', 'Saving…') : i18n.tx('Guardar', 'Save') }}
           </button>
           <button type="button" class="btn-outline btn-sm" (click)="closeTypeForm()">
-            Cancelar
+            {{ i18n.tx('Cancelar', 'Cancel') }}
           </button>
         </div>
       </form>
     }
 
     @if (roomTypes().length === 0) {
-      <p class="empty card">No hay tipos de habitación registrados.</p>
+      <p class="empty card">{{ i18n.tx('No hay tipos de habitación registrados.', 'No room types registered.') }}</p>
     } @else {
       <div class="grid">
         @for (type of roomTypes(); track type.id) {
@@ -350,8 +252,8 @@
             </header>
 
             <p class="meta-line">
-              Capacidad: {{ type.capacity }} huésped(es) ·
-              {{ roomCountFor(type.id) }} habitación(es)
+              {{ i18n.tx('Capacidad:', 'Capacity:') }} {{ type.capacity }} {{ i18n.tx('huésped(es)', 'guest(s)') }} ·
+              {{ roomCountFor(type.id) }} {{ i18n.tx('habitación(es)', 'room(s)') }}
             </p>
 
             <div class="chips">
@@ -361,38 +263,23 @@
             </div>
 
             <div class="actions">
-              <button
-                type="button"
-                class="btn-outline btn-sm"
-                (click)="openEditType(type)"
-                [disabled]="busyTypeId() === type.id"
-              >
-                Editar
+              <button type="button" class="btn-outline btn-sm" (click)="openEditType(type)" [disabled]="busyTypeId() === type.id">
+                {{ i18n.tx('Editar', 'Edit') }}
               </button>
-              <button
-                type="button"
-                class="btn-danger-outline btn-sm"
-                (click)="askDeleteType(type)"
-                [disabled]="busyTypeId() === type.id"
-              >
-                Eliminar
+              <button type="button" class="btn-danger-outline btn-sm" (click)="askDeleteType(type)" [disabled]="busyTypeId() === type.id">
+                {{ i18n.tx('Eliminar', 'Delete') }}
               </button>
             </div>
 
             @if (confirmDeleteTypeId() === type.id) {
               <div class="confirm-box">
-                <p>¿Eliminar el tipo <strong>{{ type.name }}</strong>?</p>
+                <p>{{ i18n.tx('¿Eliminar el tipo', 'Delete room type') }} <strong>{{ type.name }}</strong>?</p>
                 <div class="actions">
-                  <button
-                    type="button"
-                    class="btn btn-sm"
-                    (click)="confirmDeleteType(type)"
-                    [disabled]="busyTypeId() === type.id"
-                  >
-                    Confirmar
+                  <button type="button" class="btn btn-sm" (click)="confirmDeleteType(type)" [disabled]="busyTypeId() === type.id">
+                    {{ i18n.tx('Confirmar', 'Confirm') }}
                   </button>
                   <button type="button" class="btn-outline btn-sm" (click)="cancelDeleteType()">
-                    Cancelar
+                    {{ i18n.tx('Cancelar', 'Cancel') }}
                   </button>
                 </div>
               </div>

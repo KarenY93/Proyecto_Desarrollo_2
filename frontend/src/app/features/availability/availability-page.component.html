@@ -1,8 +1,8 @@
 <section class="availability-container">
   <header class="page-header">
     <div>
-      <h1>Disponibilidad y Ocupación</h1>
-      <p class="subtitle">Hotel Bahía · Consulta de habitaciones libres y calendario mensual para recepción</p>
+      <h1>{{ i18n.tx('Disponibilidad y Ocupación', 'Availability & Occupancy') }}</h1>
+      <p class="subtitle">{{ i18n.tx('Hotel Bahía · Consulta de habitaciones libres y calendario mensual para recepción', 'Hotel Bahía · Available rooms lookup and monthly occupancy calendar for front desk') }}</p>
     </div>
     <div class="tab-switcher" role="tablist">
       <button
@@ -11,7 +11,7 @@
         [class.active]="activeTab() === 'search'"
         (click)="setTab('search')"
       >
-        Habitaciones Libres
+        {{ i18n.tx('Habitaciones Libres', 'Available Rooms') }}
       </button>
       <button
         type="button"
@@ -19,7 +19,7 @@
         [class.active]="activeTab() === 'calendar'"
         (click)="setTab('calendar')"
       >
-        Calendario Mensual (Recepción)
+        {{ i18n.tx('Calendario Mensual (Recepción)', 'Monthly Calendar (Front Desk)') }}
       </button>
     </div>
   </header>
@@ -50,7 +50,7 @@
         </label>
 
         <label>
-          <span>Huéspedes</span>
+          <span>{{ i18n.tx('Huéspedes', 'Guests') }}</span>
           <input
             type="number"
             name="guests"
@@ -62,22 +62,22 @@
         </label>
 
         <label>
-          <span>Tipo de habitación</span>
+          <span>{{ i18n.tx('Tipo de habitación', 'Room type') }}</span>
           <select
             name="roomTypeId"
             [ngModel]="roomTypeId()"
             (ngModelChange)="roomTypeId.set($event)"
           >
-            <option value="">Todos los tipos</option>
-            <option value="type-estandar">Estándar</option>
-            <option value="type-doble-superior">Doble Superior</option>
+            <option value="">{{ i18n.tx('Todos los tipos', 'All room types') }}</option>
+            <option value="type-estandar">{{ i18n.tx('Estándar', 'Standard') }}</option>
+            <option value="type-doble-superior">{{ i18n.tx('Doble Superior', 'Superior Double') }}</option>
             <option value="type-suite-bahia">Suite Bahía</option>
           </select>
         </label>
 
         <div class="filter-actions">
           <button type="submit" class="btn-primary" [disabled]="availabilityLoading()">
-            {{ availabilityLoading() ? 'Buscando...' : 'Consultar' }}
+            {{ availabilityLoading() ? i18n.tx('Buscando...', 'Searching...') : i18n.tx('Consultar', 'Check') }}
           </button>
         </div>
       </form>
@@ -90,28 +90,28 @@
     @if (availabilityResult(); as result) {
       <div class="results-meta">
         <span>
-          <strong>{{ result.totalAvailable }}</strong> habitaciones disponibles del
-          <strong>{{ result.checkIn }}</strong> al <strong>{{ result.checkOut }}</strong>
-          ({{ result.nights }} {{ result.nights === 1 ? 'noche' : 'noches' }})
+          <strong>{{ result.totalAvailable }}</strong> {{ i18n.tx('habitaciones disponibles del', 'available rooms from') }}
+          <strong>{{ result.checkIn }}</strong> {{ i18n.tx('al', 'to') }} <strong>{{ result.checkOut }}</strong>
+          ({{ result.nights }} {{ result.nights === 1 ? i18n.tx('noche', 'night') : i18n.tx('noches', 'nights') }})
         </span>
       </div>
 
       @if (result.rooms.length === 0) {
         <div class="empty-state">
-          No hay habitaciones disponibles para los criterios seleccionados.
+          {{ i18n.tx('No hay habitaciones disponibles para los criterios seleccionados.', 'No rooms available for the selected criteria.') }}
         </div>
       } @else {
         <div class="rooms-grid">
           @for (room of result.rooms; track room.id) {
             <article class="room-card">
               <div class="room-card-header">
-                <span class="room-number">Hab. {{ room.number }}</span>
+                <span class="room-number">{{ i18n.tx('Hab.', 'Room') }} {{ room.number }}</span>
                 <span class="room-type-badge">{{ room.roomType.name }}</span>
               </div>
               <p class="room-desc">{{ room.roomType.description }}</p>
               <div class="room-specs">
-                <span>Piso {{ room.floor }}</span>
-                <span>Capacidad: {{ room.roomType.capacity }} pers.</span>
+                <span>{{ i18n.tx('Piso', 'Floor') }} {{ room.floor }}</span>
+                <span>{{ i18n.tx('Capacidad:', 'Capacity:') }} {{ room.roomType.capacity }} {{ i18n.tx('pers.', 'guests') }}</span>
               </div>
               <div class="amenities">
                 @for (amenity of room.roomType.amenities; track amenity) {
@@ -121,7 +121,7 @@
               <div class="room-card-footer">
                 <div class="rate">
                   <strong>{{ room.roomType.baseRate | currency: 'COP':'symbol-narrow':'1.0-0' }}</strong>
-                  <span>/ noche</span>
+                  <span>{{ i18n.tx('/ noche', '/ night') }}</span>
                 </div>
                 <a
                   class="btn-secondary"
@@ -133,7 +133,7 @@
                     guests: guests()
                   }"
                 >
-                  Reservar
+                  {{ i18n.tx('Reservar', 'Book') }}
                 </a>
               </div>
             </article>
@@ -147,7 +147,7 @@
     <div class="card calendar-controls">
       <div class="calendar-selectors">
         <label>
-          <span>Mes</span>
+          <span>{{ i18n.tx('Mes', 'Month') }}</span>
           <select
             name="month"
             [ngModel]="selectedMonth()"
@@ -160,7 +160,7 @@
         </label>
 
         <label>
-          <span>Año</span>
+          <span>{{ i18n.tx('Año', 'Year') }}</span>
           <input
             type="number"
             name="year"
@@ -172,15 +172,15 @@
         </label>
 
         <button type="button" class="btn-secondary" (click)="loadMonthlyCalendar()">
-          Actualizar
+          {{ i18n.tx('Actualizar', 'Refresh') }}
         </button>
       </div>
 
       <div class="legend">
-        <span class="legend-item"><i class="dot available"></i> Disponible</span>
-        <span class="legend-item"><i class="dot reserved"></i> Reservada</span>
-        <span class="legend-item"><i class="dot occupied"></i> En curso</span>
-        <span class="legend-item"><i class="dot maintenance"></i> Mantenimiento</span>
+        <span class="legend-item"><i class="dot available"></i> {{ i18n.tx('Disponible', 'Available') }}</span>
+        <span class="legend-item"><i class="dot reserved"></i> {{ i18n.tx('Reservada', 'Reserved') }}</span>
+        <span class="legend-item"><i class="dot occupied"></i> {{ i18n.tx('En curso', 'Occupied') }}</span>
+        <span class="legend-item"><i class="dot maintenance"></i> {{ i18n.tx('Mantenimiento', 'Maintenance') }}</span>
       </div>
     </div>
 
@@ -191,15 +191,15 @@
     @if (calendarData(); as calendar) {
       <div class="kpi-row">
         <div class="kpi-card">
-          <span class="kpi-label">Total habitaciones</span>
+          <span class="kpi-label">{{ i18n.tx('Total habitaciones', 'Total rooms') }}</span>
           <strong>{{ calendar.totalRooms }}</strong>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">Días del mes</span>
+          <span class="kpi-label">{{ i18n.tx('Días del mes', 'Days in month') }}</span>
           <strong>{{ calendar.daysInMonth }}</strong>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">Ocupación promedio</span>
+          <span class="kpi-label">{{ i18n.tx('Ocupación promedio', 'Average occupancy') }}</span>
           <strong>{{ averageOccupancy() }}%</strong>
         </div>
       </div>
@@ -208,9 +208,9 @@
         <table class="calendar-table">
           <thead>
             <tr>
-              <th class="sticky-col">Habitación</th>
+              <th class="sticky-col">{{ i18n.tx('Habitación', 'Room') }}</th>
               @for (day of calendar.dailySummary; track day.day) {
-                <th [title]="'Ocupación: ' + day.occupancyRate + '%'">{{ day.day }}</th>
+                <th [title]="i18n.tx('Ocupación: ', 'Occupancy: ') + day.occupancyRate + '%'">{{ day.day }}</th>
               }
             </tr>
           </thead>

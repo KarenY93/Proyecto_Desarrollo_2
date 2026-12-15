@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { catchError, forkJoin, of } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { I18nService } from '../../core/i18n/i18n.service';
 import {
   BookingApiService,
 } from '../booking/booking-api.service';
@@ -32,6 +33,7 @@ export class MyReservationsPageComponent implements OnInit {
   private readonly api = inject(BookingApiService);
   private readonly catalog = inject(CatalogApiService);
   private readonly auth = inject(AuthService);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly cop = formatCop;
   protected readonly statusLabels = RESERVATION_STATUS_LABELS;

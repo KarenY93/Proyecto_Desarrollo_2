@@ -1,5 +1,6 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { ImageCarouselComponent } from '../../shared/image-carousel.component';
 import { RoomTypeItem, formatCop } from './catalog.models';
 
@@ -8,19 +9,19 @@ import { RoomTypeItem, formatCop } from './catalog.models';
   imports: [ImageCarouselComponent, RouterLink],
   template: `
     <section class="detail" aria-live="polite">
-      <h2 class="title">Detalles de la habitación</h2>
+      <h2 class="title">{{ i18n.tx('Detalles de la habitación', 'Room details') }}</h2>
       <div class="gallery">
         <app-image-carousel [slides]="slides()" />
       </div>
       <div class="head">
         <h3>{{ room().name }}</h3>
-        <strong>{{ cop(room().baseRate) }} <small>/ noche</small></strong>
+        <strong>{{ cop(room().baseRate) }} <small>{{ i18n.tx('/ noche', '/ night') }}</small></strong>
       </div>
       <p>{{ room().description }}</p>
-      <p class="capacity">Capacidad: hasta {{ room().capacity }} personas</p>
+      <p class="capacity">{{ i18n.tx('Capacidad: hasta', 'Capacity: up to') }} {{ room().capacity }} {{ i18n.tx('personas', 'guests') }}</p>
       @if (room().availableRooms !== undefined) {
         <p class="capacity">
-          {{ room().availableRooms }} habitación(es) disponible(s) en tus fechas
+          {{ room().availableRooms }} {{ i18n.tx('habitación(es) disponible(s) en tus fechas', 'room(s) available for your dates') }}
         </p>
       }
       @if (room().amenities.length) {
@@ -32,7 +33,7 @@ import { RoomTypeItem, formatCop } from './catalog.models';
       }
       <div class="detail-actions">
         <a class="btn reserve-btn" [routerLink]="['/booking']" [queryParams]="bookingQuery()">
-          Reservar
+          {{ i18n.tx('Reservar', 'Book now') }}
         </a>
       </div>
     </section>
@@ -93,6 +94,7 @@ import { RoomTypeItem, formatCop } from './catalog.models';
   `,
 })
 export class RoomDetailComponent {
+  protected readonly i18n = inject(I18nService);
   readonly room = input.required<RoomTypeItem>();
   readonly checkIn = input('');
   readonly checkOut = input('');

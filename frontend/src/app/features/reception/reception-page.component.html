@@ -1,85 +1,60 @@
 <section class="page">
   <header class="head">
     <div>
-      <h1>Recepción</h1>
+      <h1>{{ i18n.tx('Recepción', 'Front Desk') }}</h1>
       <p class="subtitle">
-        Gestiona check-in, check-out, cambio de habitación y cuenta de la estadía en PDF.
+        {{ i18n.tx('Gestiona check-in, check-out, cambio de habitación y cuenta de la estadía en PDF.', 'Manage check-in, check-out, room changes, and stay billing in PDF.') }}
       </p>
     </div>
     <button type="button" class="btn-outline" (click)="loadData()" [disabled]="loading()">
-      {{ loading() ? 'Actualizando…' : 'Actualizar' }}
+      {{ loading() ? i18n.tx('Actualizando…', 'Refreshing…') : i18n.tx('Actualizar', 'Refresh') }}
     </button>
   </header>
 
-  <section class="kpis" aria-label="Resumen operativo">
+  <section class="kpis" [attr.aria-label]="i18n.tx('Resumen operativo', 'Operations summary')">
     <div class="kpi">
-      <span class="kpi-label">Por ingresar</span>
+      <span class="kpi-label">{{ i18n.tx('Por ingresar', 'Arrivals') }}</span>
       <strong class="kpi-value">{{ counts().confirmadas }}</strong>
     </div>
     <div class="kpi">
-      <span class="kpi-label">En curso</span>
+      <span class="kpi-label">{{ i18n.tx('En curso', 'In-house') }}</span>
       <strong class="kpi-value">{{ counts().enCurso }}</strong>
     </div>
     <div class="kpi">
-      <span class="kpi-label">Finalizadas</span>
+      <span class="kpi-label">{{ i18n.tx('Finalizadas', 'Completed') }}</span>
       <strong class="kpi-value">{{ counts().finalizadas }}</strong>
     </div>
     <div class="kpi">
-      <span class="kpi-label">Hab. disponibles</span>
+      <span class="kpi-label">{{ i18n.tx('Hab. disponibles', 'Available rooms') }}</span>
       <strong class="kpi-value">{{ counts().habitacionesLibres }}</strong>
     </div>
   </section>
 
   <div class="toolbar card">
-    <div class="tabs" role="tablist" aria-label="Filtrar reservas">
-      <button
-        type="button"
-        class="tab"
-        [class.active]="statusFilter() === 'ACTIVAS'"
-        (click)="setFilter('ACTIVAS')"
-      >
-        Activas
+    <div class="tabs" role="tablist" [attr.aria-label]="i18n.tx('Filtrar reservas', 'Filter bookings')">
+      <button type="button" class="tab" [class.active]="statusFilter() === 'ACTIVAS'" (click)="setFilter('ACTIVAS')">
+        {{ i18n.tx('Activas', 'Active') }}
       </button>
-      <button
-        type="button"
-        class="tab"
-        [class.active]="statusFilter() === 'CONFIRMADA'"
-        (click)="setFilter('CONFIRMADA')"
-      >
-        Confirmadas
+      <button type="button" class="tab" [class.active]="statusFilter() === 'CONFIRMADA'" (click)="setFilter('CONFIRMADA')">
+        {{ i18n.tx('Confirmadas', 'Confirmed') }}
       </button>
-      <button
-        type="button"
-        class="tab"
-        [class.active]="statusFilter() === 'EN_CURSO'"
-        (click)="setFilter('EN_CURSO')"
-      >
-        En curso
+      <button type="button" class="tab" [class.active]="statusFilter() === 'EN_CURSO'" (click)="setFilter('EN_CURSO')">
+        {{ i18n.tx('En curso', 'In-house') }}
       </button>
-      <button
-        type="button"
-        class="tab"
-        [class.active]="statusFilter() === 'FINALIZADA'"
-        (click)="setFilter('FINALIZADA')"
-      >
-        Finalizadas
+      <button type="button" class="tab" [class.active]="statusFilter() === 'FINALIZADA'" (click)="setFilter('FINALIZADA')">
+        {{ i18n.tx('Finalizadas', 'Completed') }}
       </button>
-      <button
-        type="button"
-        class="tab"
-        [class.active]="statusFilter() === 'TODAS'"
-        (click)="setFilter('TODAS')"
-      >
-        Todas
+      <button type="button" class="tab" [class.active]="statusFilter() === 'TODAS'" (click)="setFilter('TODAS')">
+        {{ i18n.tx('Todas', 'All') }}
       </button>
     </div>
 
     <label class="search">
-      <span class="sr-only">Buscar por código, huésped o habitación</span>
+      <span class="sr-only">{{ i18n.tx('Buscar por código, huésped o habitación', 'Search by code, guest, or room') }}</span>
       <input
         type="search"
         name="search"
-        placeholder="Buscar por código, huésped o hab…"
+        [placeholder]="i18n.tx('Buscar por código, huésped o hab…', 'Search by code, guest, or room…')"
         [ngModel]="searchQuery()"
         (ngModelChange)="searchQuery.set($event)"
       />
@@ -96,9 +71,9 @@
   <div class="layout" [class.with-account]="account() !== null">
     <div class="list">
       @if (loading() && reservations().length === 0) {
-        <p class="empty card">Cargando reservas y habitaciones…</p>
+        <p class="empty card">{{ i18n.tx('Cargando reservas y habitaciones…', 'Loading bookings and rooms…') }}</p>
       } @else if (filteredReservations().length === 0) {
-        <p class="empty card">No hay reservas que coincidan con el filtro actual.</p>
+        <p class="empty card">{{ i18n.tx('No hay reservas que coincidan con el filtro actual.', 'No bookings match the current filter.') }}</p>
       } @else {
         @for (res of filteredReservations(); track res.id) {
           <article class="res-card card">
@@ -106,7 +81,7 @@
               <div>
                 <span class="code">{{ res.code }}</span>
                 <h2>{{ res.guestName }}</h2>
-                <p class="muted">{{ res.guestEmail }} · {{ res.guests }} huésped(es)</p>
+                <p class="muted">{{ res.guestEmail }} · {{ res.guests }} {{ i18n.tx('huésped(es)', 'guest(s)') }}</p>
               </div>
               <span class="badge" [attr.data-status]="res.status">
                 {{ reservationLabels[res.status] }}
@@ -115,7 +90,7 @@
 
             <dl class="meta">
               <div>
-                <dt>Habitación</dt>
+                <dt>{{ i18n.tx('Habitación', 'Room') }}</dt>
                 <dd>
                   {{ roomLabel(res.roomId) }}
                   @if (roomStatus(res.roomId); as rStatus) {
@@ -126,99 +101,64 @@
                 </dd>
               </div>
               <div>
-                <dt>Estadía</dt>
-                <dd>{{ res.checkIn }} → {{ res.checkOut }} ({{ res.nights }} noche(s))</dd>
+                <dt>{{ i18n.tx('Estadía', 'Stay') }}</dt>
+                <dd>{{ res.checkIn }} → {{ res.checkOut }} ({{ res.nights }} {{ i18n.tx('noche(s)', 'night(s)') }})</dd>
               </div>
               <div>
-                <dt>Hospedaje</dt>
+                <dt>{{ i18n.tx('Hospedaje', 'Lodging') }}</dt>
                 <dd>{{ cop(res.totalAmount) }}</dd>
               </div>
             </dl>
 
             <div class="actions">
               @if (res.status === 'CONFIRMADA') {
-                <button
-                  type="button"
-                  class="btn btn-sm"
-                  (click)="doCheckIn(res)"
-                  [disabled]="busyId() === res.id"
-                >
-                  {{ busyId() === res.id ? 'Procesando…' : 'Hacer check-in' }}
+                <button type="button" class="btn btn-sm" (click)="doCheckIn(res)" [disabled]="busyId() === res.id">
+                  {{ busyId() === res.id ? i18n.tx('Procesando…', 'Processing…') : i18n.tx('Hacer check-in', 'Check in') }}
                 </button>
               }
 
               @if (res.status === 'EN_CURSO') {
-                <button
-                  type="button"
-                  class="btn-outline btn-sm"
-                  (click)="openChangeRoom(res)"
-                  [disabled]="busyId() === res.id"
-                >
-                  Cambiar habitación
+                <button type="button" class="btn-outline btn-sm" (click)="openChangeRoom(res)" [disabled]="busyId() === res.id">
+                  {{ i18n.tx('Cambiar habitación', 'Change room') }}
                 </button>
-                <button
-                  type="button"
-                  class="btn-outline btn-sm"
-                  (click)="viewAccount(res)"
-                  [disabled]="loadingAccountId() === res.id"
-                >
-                  {{ loadingAccountId() === res.id ? 'Cargando…' : 'Ver cuenta' }}
+                <button type="button" class="btn-outline btn-sm" (click)="viewAccount(res)" [disabled]="loadingAccountId() === res.id">
+                  {{ loadingAccountId() === res.id ? i18n.tx('Cargando…', 'Loading…') : i18n.tx('Ver cuenta', 'View bill') }}
                 </button>
-                <button
-                  type="button"
-                  class="btn-outline btn-sm"
-                  (click)="downloadPdf(res.id, res.code)"
-                  [disabled]="downloadingPdfId() === res.id"
-                >
-                  {{ downloadingPdfId() === res.id ? 'Generando…' : 'PDF' }}
+                <button type="button" class="btn-outline btn-sm" (click)="downloadPdf(res.id, res.code)" [disabled]="downloadingPdfId() === res.id">
+                  {{ downloadingPdfId() === res.id ? i18n.tx('Generando…', 'Generating…') : 'PDF' }}
                 </button>
-                <button
-                  type="button"
-                  class="btn btn-sm"
-                  (click)="askCheckOut(res)"
-                  [disabled]="busyId() === res.id"
-                >
+                <button type="button" class="btn btn-sm" (click)="askCheckOut(res)" [disabled]="busyId() === res.id">
                   Check-out
                 </button>
               }
 
               @if (res.status === 'FINALIZADA') {
-                <button
-                  type="button"
-                  class="btn-outline btn-sm"
-                  (click)="viewAccount(res)"
-                  [disabled]="loadingAccountId() === res.id"
-                >
-                  {{ loadingAccountId() === res.id ? 'Cargando…' : 'Ver cuenta' }}
+                <button type="button" class="btn-outline btn-sm" (click)="viewAccount(res)" [disabled]="loadingAccountId() === res.id">
+                  {{ loadingAccountId() === res.id ? i18n.tx('Cargando…', 'Loading…') : i18n.tx('Ver cuenta', 'View bill') }}
                 </button>
-                <button
-                  type="button"
-                  class="btn-outline btn-sm"
-                  (click)="downloadPdf(res.id, res.code)"
-                  [disabled]="downloadingPdfId() === res.id"
-                >
-                  {{ downloadingPdfId() === res.id ? 'Generando…' : 'Descargar PDF' }}
+                <button type="button" class="btn-outline btn-sm" (click)="downloadPdf(res.id, res.code)" [disabled]="downloadingPdfId() === res.id">
+                  {{ downloadingPdfId() === res.id ? i18n.tx('Generando…', 'Generating…') : i18n.tx('Descargar PDF', 'Download PDF') }}
                 </button>
               }
             </div>
 
             @if (changingRoomForId() === res.id) {
               <div class="inline-panel">
-                <h3>Cambiar habitación</h3>
+                <h3>{{ i18n.tx('Cambiar habitación', 'Change room') }}</h3>
                 <p class="muted">
-                  La habitación anterior pasará a En limpieza y se conservará la tarifa actual.
+                  {{ i18n.tx('La habitación anterior pasará a En limpieza y se conservará la tarifa actual.', 'The previous room will be set to Cleaning and the current rate will be kept.') }}
                 </p>
                 @if (candidateRoomsFor(res).length === 0) {
                   <p class="warn-text">
-                    No hay otras habitaciones disponibles con capacidad para {{ res.guests }} huésped(es).
+                    {{ i18n.tx('No hay otras habitaciones disponibles con capacidad para', 'No other available rooms with capacity for') }} {{ res.guests }} {{ i18n.tx('huésped(es).', 'guest(s).') }}
                   </p>
                   <button type="button" class="btn-outline btn-sm" (click)="cancelChangeRoom()">
-                    Cerrar
+                    {{ i18n.tx('Cerrar', 'Close') }}
                   </button>
                 } @else {
                   <div class="inline-row">
                     <select
-                      aria-label="Nueva habitación"
+                      [attr.aria-label]="i18n.tx('Nueva habitación', 'New room')"
                       [ngModel]="selectedNewRoomId()"
                       (ngModelChange)="selectedNewRoomId.set($event)"
                     >
@@ -226,21 +166,11 @@
                         <option [value]="room.id">{{ roomOptionLabel(room) }}</option>
                       }
                     </select>
-                    <button
-                      type="button"
-                      class="btn btn-sm"
-                      (click)="submitChangeRoom(res)"
-                      [disabled]="busyId() === res.id"
-                    >
-                      Confirmar cambio
+                    <button type="button" class="btn btn-sm" (click)="submitChangeRoom(res)" [disabled]="busyId() === res.id">
+                      {{ i18n.tx('Confirmar cambio', 'Confirm change') }}
                     </button>
-                    <button
-                      type="button"
-                      class="btn-outline btn-sm"
-                      (click)="cancelChangeRoom()"
-                      [disabled]="busyId() === res.id"
-                    >
-                      Cancelar
+                    <button type="button" class="btn-outline btn-sm" (click)="cancelChangeRoom()" [disabled]="busyId() === res.id">
+                      {{ i18n.tx('Cancelar', 'Cancel') }}
                     </button>
                   </div>
                 }
@@ -250,25 +180,15 @@
             @if (confirmCheckOutId() === res.id) {
               <div class="inline-panel warn-panel">
                 <p>
-                  ¿Confirmar check-out de <strong>{{ res.code }}</strong>? La reserva pasará a
-                  Finalizada y la habitación quedará En limpieza.
+                  {{ i18n.tx('¿Confirmar check-out de', 'Confirm check-out for') }} <strong>{{ res.code }}</strong>?
+                  {{ i18n.tx('La reserva pasará a Finalizada y la habitación quedará En limpieza.', 'The booking will be marked Completed and the room will move to Cleaning.') }}
                 </p>
                 <div class="actions">
-                  <button
-                    type="button"
-                    class="btn btn-sm"
-                    (click)="confirmCheckOut(res)"
-                    [disabled]="busyId() === res.id"
-                  >
-                    {{ busyId() === res.id ? 'Finalizando…' : 'Confirmar check-out' }}
+                  <button type="button" class="btn btn-sm" (click)="confirmCheckOut(res)" [disabled]="busyId() === res.id">
+                    {{ busyId() === res.id ? i18n.tx('Finalizando…', 'Completing…') : i18n.tx('Confirmar check-out', 'Confirm check-out') }}
                   </button>
-                  <button
-                    type="button"
-                    class="btn-outline btn-sm"
-                    (click)="cancelCheckOut()"
-                    [disabled]="busyId() === res.id"
-                  >
-                    Volver
+                  <button type="button" class="btn-outline btn-sm" (click)="cancelCheckOut()" [disabled]="busyId() === res.id">
+                    {{ i18n.tx('Volver', 'Back') }}
                   </button>
                 </div>
               </div>
@@ -279,43 +199,43 @@
     </div>
 
     @if (account(); as acc) {
-      <aside class="account card" aria-label="Cuenta de la estadía">
+      <aside class="account card" [attr.aria-label]="i18n.tx('Cuenta de la estadía', 'Stay statement')">
         <header class="acc-head">
           <div>
             <span class="code">{{ acc.code }}</span>
-            <h2>Cuenta de la estadía</h2>
-            <p class="muted">Emitida: {{ formatDateTime(acc.issuedAt) }}</p>
+            <h2>{{ i18n.tx('Cuenta de la estadía', 'Stay statement') }}</h2>
+            <p class="muted">{{ i18n.tx('Emitida:', 'Issued:') }} {{ formatDateTime(acc.issuedAt) }}</p>
           </div>
-          <button type="button" class="icon-close" aria-label="Cerrar cuenta" (click)="closeAccount()">
+          <button type="button" class="icon-close" [attr.aria-label]="i18n.tx('Cerrar cuenta', 'Close statement')" (click)="closeAccount()">
             ×
           </button>
         </header>
 
         <dl class="acc-info">
-          <div><dt>Huésped</dt><dd>{{ acc.guestName }} ({{ acc.guestEmail }})</dd></div>
-          <div><dt>Habitación</dt><dd>Hab. {{ acc.roomNumber }} · {{ acc.roomTypeName }}</dd></div>
-          <div><dt>Fechas</dt><dd>{{ acc.checkIn }} → {{ acc.checkOut }} ({{ acc.nights }} noche(s))</dd></div>
+          <div><dt>{{ i18n.tx('Huésped', 'Guest') }}</dt><dd>{{ acc.guestName }} ({{ acc.guestEmail }})</dd></div>
+          <div><dt>{{ i18n.tx('Habitación', 'Room') }}</dt><dd>{{ i18n.tx('Hab.', 'Room') }} {{ acc.roomNumber }} · {{ acc.roomTypeName }}</dd></div>
+          <div><dt>{{ i18n.tx('Fechas', 'Dates') }}</dt><dd>{{ acc.checkIn }} → {{ acc.checkOut }} ({{ acc.nights }} {{ i18n.tx('noche(s)', 'night(s)') }})</dd></div>
         </dl>
 
-        <h3>Hospedaje</h3>
+        <h3>{{ i18n.tx('Hospedaje', 'Lodging') }}</h3>
         <div class="line">
-          <span>{{ acc.nights }} noche(s) × {{ cop(acc.lodging.baseRate) }}</span>
+          <span>{{ acc.nights }} {{ i18n.tx('noche(s)', 'night(s)') }} × {{ cop(acc.lodging.baseRate) }}</span>
           <span>{{ cop(acc.lodging.baseSubtotal) }}</span>
         </div>
         @if (acc.lodging.highSeasonSurcharge > 0) {
           <div class="line">
-            <span>Recargo temporada alta</span>
+            <span>{{ i18n.tx('Recargo temporada alta', 'High season surcharge') }}</span>
             <span>{{ cop(acc.lodging.highSeasonSurcharge) }}</span>
           </div>
         }
         <div class="line strong">
-          <span>Subtotal hospedaje</span>
+          <span>{{ i18n.tx('Subtotal hospedaje', 'Lodging subtotal') }}</span>
           <span>{{ cop(acc.lodging.total) }}</span>
         </div>
 
-        <h3>Consumos de minibar</h3>
+        <h3>{{ i18n.tx('Consumos de minibar', 'Minibar charges') }}</h3>
         @if (acc.consumptions.length === 0) {
-          <p class="muted">Sin consumos registrados.</p>
+          <p class="muted">{{ i18n.tx('Sin consumos registrados.', 'No charges recorded.') }}</p>
         } @else {
           @for (item of acc.consumptions; track item.id) {
             <div class="line">
@@ -324,13 +244,13 @@
             </div>
           }
           <div class="line strong">
-            <span>Subtotal consumos</span>
+            <span>{{ i18n.tx('Subtotal consumos', 'Charges subtotal') }}</span>
             <span>{{ cop(acc.consumptionsTotal) }}</span>
           </div>
         }
 
         <div class="total-row">
-          <span>Total a pagar</span>
+          <span>{{ i18n.tx('Total a pagar', 'Total due') }}</span>
           <strong>{{ cop(acc.total) }}</strong>
         </div>
 
@@ -341,7 +261,7 @@
             (click)="downloadPdf(acc.reservationId, acc.code)"
             [disabled]="downloadingPdfId() === acc.reservationId"
           >
-            {{ downloadingPdfId() === acc.reservationId ? 'Generando PDF…' : 'Descargar cuenta PDF' }}
+            {{ downloadingPdfId() === acc.reservationId ? i18n.tx('Generando PDF…', 'Generating PDF…') : i18n.tx('Descargar cuenta PDF', 'Download PDF bill') }}
           </button>
         </div>
       </aside>

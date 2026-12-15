@@ -27,6 +27,11 @@ export class I18nService {
     return TRANSLATIONS[this.lang()][key] ?? key;
   }
 
+  /** Traduce inline una cadena en español/inglés reaccionando a la señal lang(). */
+  tx(es: string, en: string): string {
+    return this.lang() === 'en' ? en : es;
+  }
+
   setLang(next: Lang): void {
     this.lang.set(next);
   }

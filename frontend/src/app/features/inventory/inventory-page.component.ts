@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
+import { I18nService } from '../../core/i18n/i18n.service';
 import type { Reservation } from '../booking/booking.models';
 import { formatCop } from '../catalog/catalog.models';
 import { InventoryApiService } from './inventory-api.service';
@@ -25,6 +26,7 @@ export type InventoryTab = 'ROOM' | 'ALERTS' | 'ITEMS';
 })
 export class InventoryPageComponent implements OnInit {
   private readonly api = inject(InventoryApiService);
+  protected readonly i18n = inject(I18nService);
 
   protected readonly cop = formatCop;
   protected readonly categoryLabels = SUPPLY_CATEGORY_LABELS;

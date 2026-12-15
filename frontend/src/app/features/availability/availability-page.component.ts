@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { I18nService } from '../../core/i18n/i18n.service';
 import {
   AvailabilityApiService,
   AvailabilityResponse,
@@ -18,6 +19,7 @@ import {
 })
 export class AvailabilityPageComponent implements OnInit {
   private readonly availabilityApi = inject(AvailabilityApiService);
+  protected readonly i18n = inject(I18nService);
 
   activeTab = signal<'search' | 'calendar'>('search');
 

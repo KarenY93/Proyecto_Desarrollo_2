@@ -1,5 +1,5 @@
 <section class="catalog">
-  <h1>Catálogo de habitaciones</h1>
+  <h1>{{ i18n.tx('Catálogo de habitaciones', 'Room catalog') }}</h1>
 
   <form class="filters card" (ngSubmit)="search()" novalidate>
     <div class="searchbar">
@@ -7,8 +7,8 @@
         class="search"
         type="search"
         name="q"
-        placeholder="Buscar habitación"
-        aria-label="Buscar habitación"
+        [placeholder]="i18n.tx('Buscar habitación', 'Search room')"
+        [attr.aria-label]="i18n.tx('Buscar habitación', 'Search room')"
         [ngModel]="searchText()"
         (ngModelChange)="searchText.set($event)"
       />
@@ -17,7 +17,7 @@
         class="icon"
         (click)="showAdvanced.set(!showAdvanced())"
         [attr.aria-expanded]="showAdvanced()"
-        aria-label="Más filtros"
+        [attr.aria-label]="i18n.tx('Más filtros', 'More filters')"
       >
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 7h10M17 7h4M3 17h4M11 17h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
       </button>
@@ -25,45 +25,45 @@
 
     <div class="row">
       <label class="field">
-        <span>Fecha de entrada</span>
+        <span>{{ i18n.tx('Fecha de entrada', 'Check-in date') }}</span>
         <input type="date" name="checkIn" [min]="today" [(ngModel)]="filters.checkIn" />
       </label>
       <label class="field">
-        <span>Fecha de salida</span>
+        <span>{{ i18n.tx('Fecha de salida', 'Check-out date') }}</span>
         <input type="date" name="checkOut" [min]="filters.checkIn || today" [(ngModel)]="filters.checkOut" />
       </label>
       <label class="field">
-        <span>Personas</span>
+        <span>{{ i18n.tx('Personas', 'Guests') }}</span>
         <select name="guests" [(ngModel)]="filters.guests">
-          <option [ngValue]="null">Cualquiera</option>
+          <option [ngValue]="null">{{ i18n.tx('Cualquiera', 'Any') }}</option>
           @for (n of guestOptions; track n) {
             <option [ngValue]="n">{{ n }}</option>
           }
         </select>
       </label>
-      <button type="submit" class="btn">Buscar</button>
+      <button type="submit" class="btn">{{ i18n.tx('Buscar', 'Search') }}</button>
     </div>
 
     @if (showAdvanced()) {
       <div class="row advanced">
         <label class="field">
-          <span>Tipo de habitación</span>
+          <span>{{ i18n.tx('Tipo de habitación', 'Room type') }}</span>
           <select name="roomTypeId" [(ngModel)]="filters.roomTypeId">
-            <option value="">Todos</option>
+            <option value="">{{ i18n.tx('Todos', 'All') }}</option>
             @for (t of allTypes(); track t.id) {
               <option [value]="t.id">{{ t.name }}</option>
             }
           </select>
         </label>
         <label class="field">
-          <span>Precio mínimo (COP)</span>
+          <span>{{ i18n.tx('Precio mínimo (COP)', 'Min price (COP)') }}</span>
           <input type="number" name="minPrice" min="0" step="10000" [(ngModel)]="filters.minPrice" />
         </label>
         <label class="field">
-          <span>Precio máximo (COP)</span>
+          <span>{{ i18n.tx('Precio máximo (COP)', 'Max price (COP)') }}</span>
           <input type="number" name="maxPrice" min="0" step="10000" [(ngModel)]="filters.maxPrice" />
         </label>
-        <button type="button" class="link" (click)="clear()">Limpiar filtros</button>
+        <button type="button" class="link" (click)="clear()">{{ i18n.tx('Limpiar filtros', 'Clear filters') }}</button>
       </div>
     }
 
@@ -73,16 +73,16 @@
   </form>
 
   @if (loading()) {
-    <p class="state" role="status">Cargando habitaciones…</p>
+    <p class="state" role="status">{{ i18n.tx('Cargando habitaciones…', 'Loading rooms…') }}</p>
   } @else if (error()) {
     <div class="state" role="alert">
       <p>{{ error() }}</p>
-      <button type="button" class="btn" (click)="load()">Reintentar</button>
+      <button type="button" class="btn" (click)="load()">{{ i18n.tx('Reintentar', 'Retry') }}</button>
     </div>
   } @else if (visible().length === 0) {
     <div class="state">
-      <p>No hay habitaciones que coincidan con tu búsqueda.</p>
-      <button type="button" class="btn" (click)="clear()">Limpiar filtros</button>
+      <p>{{ i18n.tx('No hay habitaciones que coincidan con tu búsqueda.', 'No rooms match your search.') }}</p>
+      <button type="button" class="btn" (click)="clear()">{{ i18n.tx('Limpiar filtros', 'Clear filters') }}</button>
     </div>
   } @else {
     <div class="layout">

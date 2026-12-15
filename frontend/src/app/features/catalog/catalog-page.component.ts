@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { todayIso } from '../../shared/date-utils';
 import { CatalogApiService } from './catalog-api.service';
 import {
@@ -22,6 +23,7 @@ import { RoomDetailComponent } from './room-detail.component';
 export class CatalogPageComponent implements OnInit {
   private readonly api = inject(CatalogApiService);
   private readonly route = inject(ActivatedRoute);
+  protected readonly i18n = inject(I18nService);
 
   filters: CatalogFilters = { ...EMPTY_FILTERS };
   protected readonly searchText = signal('');
