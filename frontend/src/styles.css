@@ -48,6 +48,13 @@
   --info-text: #1e40af;
 }
 
+:root[data-dyslexia='true'] {
+  --fuente-titulos: 'Open-Dyslexic', 'Lexend', 'Comic Sans MS', sans-serif;
+  --fuente-textos: 'Open-Dyslexic', 'Lexend', 'Comic Sans MS', sans-serif;
+  letter-spacing: 0.03em;
+  word-spacing: 0.08em;
+}
+
 :root[data-theme='dark'] {
   /* Tema oscuro suave para menor fatiga visual con alto contraste legible */
   --bg: #111d24;
